@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conexões — 3,3 Milhões</title>
+<meta name="description" content="O grafo causal dos eventos que mudaram tudo: 37 conexões entre as viradas mais decisivas da história, pra arrastar e explorar.">
+<script>(function(){try{var t=localStorage.getItem('tema');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark';}catch(e){}})();</script>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="3,3 Milhões">
+<meta name="theme-color" content="#171512">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="3,3 Milhões">
+<meta property="og:title" content="Conexões — 3,3 Milhões">
+<meta property="og:description" content="O grafo causal dos eventos que mudaram tudo: 37 conexões entre as viradas mais decisivas da história, pra arrastar e explorar.">
+<meta property="og:image" content="assets/img/capa.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+.toolbar{max-width:var(--maxw);margin:0 auto;padding:0 24px;display:flex;gap:8px;
+  align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.chip{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.07em;
+  text-transform:uppercase;padding:6px 11px;border:1px solid var(--c,var(--line));color:var(--c,var(--dim));
+  background:transparent;border-radius:20px;cursor:pointer;transition:.18s;opacity:.55}
+.chip.on{opacity:1;background:var(--c,var(--dim));color:#fff}
+.gbtn{font-family:'JetBrains Mono',monospace;font-size:10.5px;
+  letter-spacing:.07em;text-transform:uppercase;padding:7px 12px;border:1px solid var(--line);
+  background:var(--bg);border-radius:20px;cursor:pointer;color:var(--dim)}
+.gbtn:hover{border-color:var(--era);color:var(--era)}
+.gbtn.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.gbtn.last{margin-left:auto}
+
+.graph-stage{position:relative;max-width:var(--maxw);margin:0 auto;padding:0 24px}
+.graph-box{position:relative;width:100%;border:1px solid var(--line);border-radius:12px;
+  overflow:hidden;background:#0a0a0a}
+#graph{display:block;width:100%;cursor:grab;touch-action:none}
+.graph-hint{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--dim2);
+  padding:10px 24px 0;max-width:var(--maxw);margin:0 auto;text-align:center}
+.graph-hint.on{color:var(--era)}
+
+.legend{max-width:var(--maxw);margin:14px auto 0;padding:0 24px;display:flex;gap:16px;
+  flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.legend i.custom{background:none;border:1.5px dashed #D9A441}
+
+/* ---------- janelas flutuantes ---------- */
+#winlayer{position:fixed;inset:0;pointer-events:none;z-index:90}
+.gwin{position:absolute;width:min(360px,88vw);background:var(--bg);border:1px solid var(--line);
+  border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.24);overflow:hidden;pointer-events:auto}
+.gwin-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;
+  background:var(--panel);border-bottom:1px solid var(--line);cursor:grab;
+  border-top:3px solid var(--c,var(--era));touch-action:none}
+.gwin-head:active{cursor:grabbing}
+.gwin-head span{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--c,var(--era));overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap}
+.gwin-x{background:none;border:0;color:var(--dim);font-size:18px;cursor:pointer;line-height:1;flex:0 0 auto}
+.gwin-x:hover{color:var(--ink)}
+.gwin-body{padding:16px 18px;max-height:min(56vh,440px);overflow-y:auto}
+.gwin-body h3{font-size:19px;margin-bottom:10px;line-height:1.2}
+.gwin-body p{font-size:14px;color:var(--ink);max-width:none}
+.gconn-h{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--dim2);margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
+.gconn{padding:9px 0;cursor:pointer;border-bottom:1px solid var(--line)}
+.gconn:hover{color:var(--era)}
+.gconn b{display:block;font-size:14px;font-weight:600}
+.gconn span{display:block;font-size:12.5px;color:var(--dim);margin-top:3px;line-height:1.4}
+.gwin-body .pf-cta{display:inline-flex;align-items:center;gap:8px;margin-top:18px;
+  font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:4px}
+.gwin-body .pf-cta:hover{color:var(--era);border-color:var(--era)}
+.gwin textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;
+  font-family:'Archivo',sans-serif;font-size:14px;background:var(--bg);color:var(--ink);resize:vertical}
+.gwin textarea:focus{outline:none;border-color:var(--era)}
+.gwin-actions{display:flex;gap:8px;margin-top:12px}
+.gwin-btn{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.06em;
+  text-transform:uppercase;padding:9px 14px;border-radius:6px;cursor:pointer;border:1px solid var(--line);
+  background:none;color:var(--dim)}
+.gwin-btn.primary{background:var(--era);border-color:var(--era);color:#fff}
+.gwin-btn:hover{border-color:var(--era);color:var(--era)}
+.gwin-btn.primary:hover{opacity:.9;color:#fff}
+.gwin-del{margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.06em;
+  text-transform:uppercase;background:none;border:1px solid var(--line);color:var(--dim);padding:4px 8px;
+  border-radius:5px;cursor:pointer}
+.gwin-del:hover{border-color:var(--antiga);color:var(--antiga)}
+</style>
+</head>
+<body>
+<div id="nav-root"></div>
+
+<header class="dark-hero" style="--c:var(--moderna)">
+  <div class="wrap">
+    <span class="eyebrow rv-big">Explore · 07</span>
+    <h1 class="rv-big d1">Nada acontece<em>sozinho</em></h1>
+    <p class="rv-big d2">37 conexões causais entre os eventos mais decisivos dos últimos 3,3 milhões de anos — e mais as que você mesmo desenhar. Arraste pontos, clique pra abrir uma janela, puxe o fio entre dois eventos e diga por quê.</p>
+  </div>
+  <div class="scrollcue"><span>role</span>
+    <svg width="14" height="20" viewBox="0 0 14 20" fill="none" aria-hidden="true">
+      <path d="M7 1v16M1 11l6 6 6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</header>
+
+<div class="toolbar rv" id="chips"></div>
+<div class="toolbar rv" style="margin-top:-6px">
+  <button class="gbtn" id="btn-conectar" type="button">🔗 modo conectar</button>
+  <button class="gbtn" id="btn-minhas" type="button">🗂 suas conexões (<span id="conta-custom">0</span>)</button>
+  <button class="gbtn last" id="btn-reset" type="button">🔀 reorganizar</button>
+</div>
+
+<section class="graph-stage rv">
+  <div class="graph-box">
+    <canvas id="graph"></canvas>
+  </div>
+</section>
+<p class="graph-hint" id="hint">arraste um ponto para reorganizar · clique para abrir uma janela · o tamanho do ponto é quantas conexões ele tem</p>
+<div class="legend rv" id="legend"></div>
+
+<div id="winlayer"></div>
+
+<section class="pad">
+  <div class="wrap narrow">
+    <div class="sec-head rv">
+      <span class="eyebrow">Método</span>
+      <h2>O que é — e o que não é — este grafo</h2>
+      <p>Os 61 eventos marcados como "virada" no resto do site formam a base; 37 conexões causais ou temáticas diretas entre eles foram escolhidas à mão, não geradas automaticamente. É uma leitura possível da história como rede, não a única nem a completa — a maioria dos eventos tem múltiplas causas, e aqui cada um mostra só as ligações mais diretas. Pontos maiores têm mais conexões; pontos sem nenhuma linha não entram no grafo.</p>
+      <p style="color:var(--dim);margin-top:14px">As linhas douradas tracejadas são diferentes: são conexões que <b style="color:var(--ink)">você mesmo desenha</b> em "modo conectar" — sua leitura de como um evento leva a outro. Ficam salvas só no seu navegador (<span class="mono">localStorage</span>), ninguém mais vê, e você pode apagar quando quiser em "suas conexões".</p>
+    </div>
+  </div>
+</section>
+
+<div id="footer-root"></div>
+
+<script src="assets/js/dados.js"></script>
+<script src="assets/js/trilha.js"></script>
+<script src="assets/js/common.js"></script>
+<script>
+montarNav('conexoes.html');
+
+try{
+(function(){
+  const cv=$('#graph'), ctx=cv.getContext('2d');
+  let W=0,H=0,DPR=Math.min(devicePixelRatio||1,2);
+  let ativos = new Set(ERAS.map(e=>e.id));
+  const corEra = id => ERA_DE(id)?.cor || '#999';
+  const CUSTOM_COR = '#D9A441';
+
+  /* ---------- monta nós e arestas a partir de CONEXOES ---------- */
+  const envolvidos = new Set();
+  CONEXOES.forEach(([de,para])=>{ envolvidos.add(de); envolvidos.add(para); });
+  const nodes = EVENTOS.filter(ev=>envolvidos.has(ev.t)).map(ev=>({
+    ev, x: Math.random(), y: Math.random(), vx:0, vy:0, r:5
+  }));
+  const byTitle = new Map(nodes.map(n=>[n.ev.t,n]));
+  const edges = CONEXOES.map(([de,para,x])=>({a:byTitle.get(de), b:byTitle.get(para), x}))
+    .filter(e=>e.a && e.b);
+  let customEdges = [];
+
+  function recalcularGraus(){
+    nodes.forEach(n=>{
+      n.deg = edges.filter(e=>e.a===n||e.b===n).length + customEdges.filter(e=>e.a===n||e.b===n).length;
+      n.r = 4.5 + Math.min(n.deg,6)*1.6;
+    });
+  }
+
+  function carregarCustom(){
+    try{
+      const arr = JSON.parse(localStorage.getItem('conexoes-custom')||'[]');
+      customEdges = arr.map(({de,para,x})=>({a:byTitle.get(de), b:byTitle.get(para), x, custom:true}))
+        .filter(e=>e.a && e.b);
+    }catch(err){ customEdges=[]; }
+  }
+  function salvarCustom(){
+    try{ localStorage.setItem('conexoes-custom', JSON.stringify(customEdges.map(e=>({de:e.a.ev.t,para:e.b.ev.t,x:e.x})))); }catch(err){}
+    $('#conta-custom').textContent = customEdges.length;
+  }
+  carregarCustom(); recalcularGraus();
+  $('#conta-custom').textContent = customEdges.length;
+
+  let COL={};
+  function refreshColors(){
+    COL = {line:cssVar('--line'), ink:cssVar('--ink'), bg:cssVar('--bg'), dim2:cssVar('--dim2')};
+  }
+  refreshColors();
+
+  function espalhar(){
+    nodes.forEach(n=>{ n.x=(0.15+Math.random()*0.7)*W; n.y=(0.15+Math.random()*0.7)*H; n.vx=0; n.vy=0; });
+  }
+
+  function resize(){
+    const rect=cv.parentElement.getBoundingClientRect();
+    W=rect.width; H=Math.max(420, Math.min(620, innerHeight*0.62));
+    cv.width=W*DPR; cv.height=H*DPR; cv.style.width=W+'px'; cv.style.height=H+'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    nodes.forEach(n=>{
+      n.x=Math.max(n.r+4,Math.min(W-n.r-4,n.x));
+      n.y=Math.max(n.r+4,Math.min(H-n.r-4,n.y));
+    });
+  }
+
+  /* ---------- física simples: repulsão + molas + centro ---------- */
+  let dragNode=null;
+  function todasArestas(){ return customEdges.length ? edges.concat(customEdges) : edges; }
+  function fisica(){
+    const REP=2200, SPRING=0.02, LEN=88, DAMP=0.84, CENTER=0.0008;
+    nodes.forEach(n=>{
+      if(n===dragNode) return;
+      let fx=0, fy=0;
+      nodes.forEach(o=>{
+        if(o===n) return;
+        const dx=n.x-o.x, dy=n.y-o.y;
+        const d2=Math.max(dx*dx+dy*dy, 40);
+        const f=REP/d2;
+        const d=Math.sqrt(d2);
+        fx+=(dx/d)*f; fy+=(dy/d)*f;
+      });
+      fx += (W/2-n.x)*CENTER; fy += (H/2-n.y)*CENTER;
+      n.vx=(n.vx+fx)*DAMP; n.vy=(n.vy+fy)*DAMP;
+    });
+    todasArestas().forEach(e=>{
+      const dx=e.b.x-e.a.x, dy=e.b.y-e.a.y;
+      const d=Math.max(Math.hypot(dx,dy),1);
+      const f=(d-LEN)*SPRING;
+      const fx=(dx/d)*f, fy=(dy/d)*f;
+      if(e.a!==dragNode){ e.a.vx+=fx; e.a.vy+=fy; }
+      if(e.b!==dragNode){ e.b.vx-=fx; e.b.vy-=fy; }
+    });
+    nodes.forEach(n=>{
+      if(n===dragNode) return;
+      n.x+=n.vx; n.y+=n.vy;
+      n.x=Math.max(n.r+4,Math.min(W-n.r-4,n.x));
+      n.y=Math.max(n.r+4,Math.min(H-n.r-4,n.y));
+    });
+  }
+
+  let hoverNode=null, mundoMouse={x:0,y:0}, dashFase=0;
+  function desenhar(){
+    ctx.clearRect(0,0,W,H);
+    edges.forEach(e=>{
+      const dimEra = !(ativos.has(e.a.ev.e) && ativos.has(e.b.ev.e));
+      const hl = hoverNode && (e.a===hoverNode||e.b===hoverNode);
+      ctx.beginPath(); ctx.moveTo(e.a.x,e.a.y); ctx.lineTo(e.b.x,e.b.y);
+      ctx.strokeStyle = hl ? COL.ink : COL.line;
+      ctx.globalAlpha = dimEra ? .06 : (hl ? .95 : .32);
+      ctx.lineWidth = hl?2:1;
+      ctx.stroke();
+      ctx.globalAlpha=1;
+    });
+    customEdges.forEach(e=>{
+      const hl = hoverNode && (e.a===hoverNode||e.b===hoverNode);
+      ctx.beginPath(); ctx.moveTo(e.a.x,e.a.y); ctx.lineTo(e.b.x,e.b.y);
+      ctx.strokeStyle = CUSTOM_COR;
+      ctx.globalAlpha = hl?1:.75;
+      ctx.lineWidth = hl?2.4:1.6;
+      ctx.setLineDash([5,5]); ctx.lineDashOffset = dashFase;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha=1;
+    });
+    if(modoConectar && origemConexao){
+      ctx.beginPath(); ctx.moveTo(origemConexao.x,origemConexao.y); ctx.lineTo(mundoMouse.x,mundoMouse.y);
+      ctx.strokeStyle=CUSTOM_COR; ctx.setLineDash([3,5]); ctx.lineWidth=1.6;
+      ctx.globalAlpha=.85; ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1;
+    }
+    nodes.forEach(n=>{
+      const dimEra = !ativos.has(n.ev.e);
+      const marcado = n===hoverNode || n===origemConexao;
+      ctx.globalAlpha = dimEra ? .15 : 1;
+      ctx.beginPath(); ctx.arc(n.x,n.y,n.r,0,7);
+      ctx.fillStyle = marcado ? COL.ink : corEra(n.ev.e);
+      ctx.fill();
+      if(marcado || n.r>7){ ctx.lineWidth=1.6; ctx.strokeStyle=COL.bg; ctx.stroke(); }
+      if(n===origemConexao){ ctx.lineWidth=2; ctx.strokeStyle=CUSTOM_COR; ctx.stroke(); }
+      ctx.globalAlpha=1;
+    });
+  }
+
+  let vivo=true;
+  function loop(){
+    if(!vivo) return;
+    fisica(); dashFase-=0.35; desenhar();
+    requestAnimationFrame(loop);
+  }
+  document.addEventListener('visibilitychange', ()=>{
+    vivo = !document.hidden;
+    if(vivo) requestAnimationFrame(loop);
+  });
+
+  /* ---------- interação: nós ---------- */
+  function localPos(e){
+    const r=cv.getBoundingClientRect();
+    return {x:e.clientX-r.left, y:e.clientY-r.top};
+  }
+  function noAlcance(x,y){
+    let best=null, bd=1e9;
+    nodes.forEach(n=>{
+      const d=Math.hypot(n.x-x,n.y-y);
+      if(d<n.r+9 && d<bd){ bd=d; best=n; }
+    });
+    return best;
+  }
+
+  let modoConectar=false, origemConexao=null;
+  let downX=0, downY=0, moveu=false;
+
+  cv.addEventListener('pointerdown', e=>{
+    const {x,y}=localPos(e); const hit=noAlcance(x,y);
+    downX=x; downY=y; moveu=false;
+    if(hit){ dragNode=hit; cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing'; }
+  });
+  cv.addEventListener('pointermove', e=>{
+    const {x,y}=localPos(e);
+    mundoMouse={x,y};
+    if(dragNode){
+      if(Math.hypot(x-downX,y-downY)>3) moveu=true;
+      dragNode.x=Math.max(dragNode.r+4,Math.min(W-dragNode.r-4,x));
+      dragNode.y=Math.max(dragNode.r+4,Math.min(H-dragNode.r-4,y));
+      dragNode.vx=0; dragNode.vy=0;
+      hideTip();
+    } else {
+      const hit=noAlcance(x,y);
+      if(hit!==hoverNode) hoverNode=hit;
+      if(hit){
+        showTip(e.clientX,e.clientY, `${ERA_DE(hit.ev.e).nome} · ${hit.ev.r}`,
+          `<b style="display:inline;font-family:Archivo;font-size:13px;letter-spacing:0;text-transform:none">${hit.ev.t.replace(/<[^>]+>/g,'')}</b>`);
+        cv.style.cursor = modoConectar ? 'crosshair' : 'pointer';
+      } else { hideTip(); cv.style.cursor = modoConectar ? 'crosshair' : 'grab'; }
+    }
+  });
+  function soltar(e){
+    if(dragNode && !moveu){
+      if(modoConectar) selecionarParaConectar(dragNode);
+      else abrirJanela(dragNode);
+    }
+    dragNode=null;
+    cv.style.cursor = modoConectar ? 'crosshair' : 'grab';
+  }
+  cv.addEventListener('pointerup', soltar);
+  cv.addEventListener('pointercancel', soltar);
+  cv.addEventListener('pointerleave', ()=>{ if(!dragNode){ hoverNode=null; hideTip(); } });
+
+  /* ---------- modo conectar ---------- */
+  function selecionarParaConectar(n){
+    if(!origemConexao){ origemConexao=n; }
+    else if(origemConexao!==n){
+      abrirFormularioConexao(origemConexao, n);
+      origemConexao=null;
+    } else { origemConexao=null; }
+  }
+  $('#btn-conectar').onclick=()=>{
+    modoConectar=!modoConectar; origemConexao=null;
+    $('#btn-conectar').classList.toggle('on', modoConectar);
+    $('#hint').classList.toggle('on', modoConectar);
+    $('#hint').textContent = modoConectar
+      ? 'modo conectar: clique num ponto de origem, depois no destino, e diga por quê'
+      : 'arraste um ponto para reorganizar · clique para abrir uma janela · o tamanho do ponto é quantas conexões ele tem';
+    cv.style.cursor = modoConectar ? 'crosshair' : 'grab';
+  };
+
+  /* ---------- janelas flutuantes (sempre abaixo do menu do site) ---------- */
+  const layer=$('#winlayer');
+  let winZ=60, cascata=0;
+  const janelasAbertas = new Map(); // titulo -> elemento
+
+  function trazerFrente(el){ winZ=Math.min(95, winZ+1); el.style.zIndex = winZ; }
+  function tornarArrastavel(win, handle){
+    let sx=0,sy=0,ox=0,oy=0,ativo=false;
+    handle.addEventListener('pointerdown', e=>{
+      ativo=true; sx=e.clientX; sy=e.clientY;
+      ox=win.offsetLeft; oy=win.offsetTop;
+      handle.setPointerCapture(e.pointerId);
+      trazerFrente(win);
+    });
+    handle.addEventListener('pointermove', e=>{
+      if(!ativo) return;
+      win.style.left=Math.max(4,Math.min(innerWidth-40, ox+e.clientX-sx))+'px';
+      win.style.top=Math.max(4,Math.min(innerHeight-40, oy+e.clientY-sy))+'px';
+    });
+    const soltarWin=()=>ativo=false;
+    handle.addEventListener('pointerup', soltarWin);
+    handle.addEventListener('pointercancel', soltarWin);
+  }
+  function criarJanela(titulo, cor, onFechar){
+    const win=document.createElement('div'); win.className='gwin';
+    cascata = (cascata+1)%8;
+    win.style.left=Math.min(innerWidth-380, 24+cascata*26)+'px';
+    win.style.top=Math.min(innerHeight-200, 120+cascata*24)+'px';
+    win.style.setProperty('--c', cor);
+    win.innerHTML = `<div class="gwin-head"><span>${titulo}</span><button class="gwin-x" type="button">×</button></div>
+      <div class="gwin-body"></div>`;
+    layer.appendChild(win);
+    trazerFrente(win);
+    tornarArrastavel(win, win.querySelector('.gwin-head'));
+    montarMagnetico();
+    win.querySelector('.gwin-x').onclick=()=>{ win.remove(); if(onFechar) onFechar(); };
+    win.addEventListener('pointerdown', ()=>trazerFrente(win));
+    return {el:win, body:win.querySelector('.gwin-body')};
+  }
+
+  function abrirJanela(n){
+    if(janelasAbertas.has(n.ev.t)){ trazerFrente(janelasAbertas.get(n.ev.t)); return; }
+    const era=ERA_DE(n.ev.e);
+    const win = criarJanela(`${era.nome} · ${n.ev.r}`, era.cor, ()=>janelasAbertas.delete(n.ev.t));
+    janelasAbertas.set(n.ev.t, win.el);
+    function preencher(){
+      const sai=todasArestas().filter(e=>e.a===n), entra=todasArestas().filter(e=>e.b===n);
+      win.body.innerHTML = `
+        <h3>${n.ev.t}</h3>
+        <p>${n.ev.x||''}</p>
+        ${sai.length?`<div class="gconn-h">leva a</div>${sai.map(e=>`<div class="gconn" data-t="${encodeURIComponent(e.b.ev.t)}"><b>${e.b.ev.t}${e.custom?' 🔗':''}</b><span>${e.x}</span></div>`).join('')}`:''}
+        ${entra.length?`<div class="gconn-h">vem de</div>${entra.map(e=>`<div class="gconn" data-t="${encodeURIComponent(e.a.ev.t)}"><b>${e.a.ev.t}${e.custom?' 🔗':''}</b><span>${e.x}</span></div>`).join('')}`:''}
+        <a class="pf-cta" href="linha.html?ir=${encodeURIComponent(n.ev.t)}">ver na linha do tempo →</a>`;
+      montarMagnetico();
+      $$('.gconn', win.body).forEach(el=>el.addEventListener('click',()=>{
+        const alvo=byTitle.get(decodeURIComponent(el.dataset.t));
+        if(alvo) abrirJanela(alvo);
+      }));
+    }
+    preencher();
+  }
+
+  function abrirFormularioConexao(a,b){
+    const win = criarJanela('Nova conexão', CUSTOM_COR);
+    win.body.innerHTML = `
+      <p style="margin-bottom:10px"><b>${a.ev.t.replace(/<[^>]+>/g,'')}</b> → <b>${b.ev.t.replace(/<[^>]+>/g,'')}</b></p>
+      <textarea id="conn-reason" rows="3" placeholder="Por que um leva ao outro?"></textarea>
+      <div class="gwin-actions">
+        <button class="gwin-btn primary" id="conn-save" type="button">salvar conexão</button>
+        <button class="gwin-btn" id="conn-cancel" type="button">cancelar</button>
+      </div>`;
+    win.body.querySelector('#conn-reason').focus();
+    montarMagnetico();
+    win.body.querySelector('#conn-save').onclick=()=>{
+      const texto = win.body.querySelector('#conn-reason').value.trim() || 'Conexão sugerida por um visitante do site.';
+      customEdges.push({a,b,x:texto,custom:true});
+      recalcularGraus(); salvarCustom();
+      win.el.remove();
+    };
+    win.body.querySelector('#conn-cancel').onclick=()=> win.el.remove();
+  }
+
+  function abrirGerenciador(){
+    const win = criarJanela('Suas conexões', 'var(--dim2)');
+    function render(){
+      win.body.innerHTML = customEdges.length ? customEdges.map((e,i)=>`
+        <div class="gconn"><b>${e.a.ev.t.replace(/<[^>]+>/g,'')} → ${e.b.ev.t.replace(/<[^>]+>/g,'')}</b><span>${e.x}</span>
+          <div><button class="gwin-del" data-i="${i}" type="button">remover</button></div></div>`).join('')
+        : `<p style="color:var(--dim)">Nenhuma conexão sua ainda. Ative "modo conectar" e clique em dois pontos, na ordem causa → efeito.</p>`;
+      $$('.gwin-del', win.body).forEach(b=>b.onclick=()=>{
+        customEdges.splice(+b.dataset.i,1); salvarCustom(); recalcularGraus(); render();
+      });
+      montarMagnetico();
+    }
+    render();
+  }
+  $('#btn-minhas').onclick=abrirGerenciador;
+
+  /* ---------- chips de era + demais botões ---------- */
+  $('#chips').innerHTML = ERAS.map(e=>
+    `<button class="chip on" data-e="${e.id}" style="--c:${e.cor}">${e.nome}</button>`).join('');
+  $$('.chip').forEach(b=>b.addEventListener('click',()=>{
+    const id=b.dataset.e;
+    if(ativos.has(id)){ativos.delete(id); b.classList.remove('on')} else {ativos.add(id); b.classList.add('on')}
+  }));
+  $('#btn-reset').onclick=espalhar;
+
+  /* ---------- legenda ---------- */
+  $('#legend').innerHTML = ERAS.map(e=>`<span><i style="background:${e.cor}"></i>${e.nome}</span>`).join('')
+    + `<span><i class="custom"></i>suas conexões</span>`;
+
+  addEventListener('resize', debounce(resize,80));
+  addEventListener('temamudou', refreshColors);
+  resize(); espalhar(); loop();
+})();
+}catch(erro){
+  console.error('Erro no grafo de conexões:', erro);
+  const box=$('.graph-box');
+  if(box) box.innerHTML = '<p style="color:#fff;padding:40px;font-family:JetBrains Mono,monospace;font-size:13px">Não foi possível carregar o grafo interativo. As outras páginas do site continuam funcionando normalmente.</p>';
+}
+</script>
+</body>
+</html>

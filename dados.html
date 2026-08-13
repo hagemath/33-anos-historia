@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dados & gráficos — 3,3 Milhões</title>
+<meta name="description" content="A curva exponencial da história: rupturas tecnológicas, população, expectativa de vida e energia.">
+<script>(function(){try{var t=localStorage.getItem('tema');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark';}catch(e){}})();</script>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="3,3 Milhões">
+<meta name="theme-color" content="#171512">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="3,3 Milhões">
+<meta property="og:title" content="Dados & gráficos — 3,3 Milhões">
+<meta property="og:description" content="A curva exponencial da história: rupturas tecnológicas, população, expectativa de vida e energia.">
+<meta property="og:image" content="assets/img/capa.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+.calc{background:var(--panel);border:1px solid var(--line);padding:26px 24px;border-radius:12px}
+.calc label{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.calc input[type=number]{width:150px;padding:11px 13px;background:var(--bg);border:1px solid var(--line);
+  color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:19px;border-radius:6px}
+.calc input:focus{outline:none;border-color:var(--era)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);margin-top:26px;border-radius:8px;overflow:hidden}
+.stat{background:var(--bg);padding:18px 16px}
+.stat .n{font-family:'JetBrains Mono',monospace;font-size:clamp(20px,3.4vw,27px);font-weight:700;
+  color:var(--era);letter-spacing:-.03em;line-height:1.05}
+.stat .l{font-size:12px;color:var(--dim);margin-top:7px;line-height:1.4}
+.btn-cartao{margin-top:16px;padding:12px 20px;background:none;border:1px solid var(--line);color:var(--dim);
+  font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+  cursor:pointer;border-radius:6px;transition:.2s}
+.btn-cartao:hover{border-color:var(--era);color:var(--era)}
+.btn-cartao.ok{border-color:var(--neo);color:var(--neo)}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media (max-width:900px){.charts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="nav-root"></div>
+
+<header class="dark-hero" style="--c:var(--media)">
+  <div class="wrap">
+    <span class="eyebrow rv-big">Dados · 04</span>
+    <h1 class="rv-big d1">A curva<em>em números, sem retórica</em></h1>
+    <p class="rv-big d2">Quatro séries que, juntas, contam a mesma história: as coisas estão acontecendo cada vez mais rápido. Passe o mouse para ver os valores exatos.</p>
+  </div>
+  <div class="scrollcue"><span>role</span>
+    <svg width="14" height="20" viewBox="0 0 14 20" fill="none" aria-hidden="true">
+      <path d="M7 1v16M1 11l6 6 6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</header>
+
+<section class="wrap pad-sm">
+  <div class="sec-head rv">
+    <span class="eyebrow">Escala pessoal</span>
+    <h2 style="font-size:28px">Onde você cabe nisso tudo</h2>
+  </div>
+  <div class="calc rv">
+    <label for="ano">Seu ano de nascimento</label>
+    <input type="number" id="ano" value="2004" min="1900" max="2026" step="1">
+    <div class="stats" id="stats"></div>
+    <button class="btn-cartao" id="btn-cartao" type="button">🖼️ baixar cartão pessoal</button>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="pad">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow">Gráfico 1 · a evidência</span>
+      <h2>O intervalo entre rupturas caiu seis ordens de grandeza</h2>
+      <p>Cada ponto é uma ruptura tecnológica. O eixo vertical mostra quantos anos se passaram desde a anterior — escala logarítmica, onde cada linha vale 10× a de baixo.</p>
+    </div>
+    <figure class="card rv">
+      <svg id="g1" viewBox="0 0 480 330"></svg>
+      <figcaption>A queda é quase uma reta em escala log — assinatura de decaimento exponencial. O degrau entre os pontos 7 e 8 é a Revolução Industrial derrubando o intervalo de ~5.000 para ~300 anos de uma vez. No fim: 16 anos, depois 15 — a reta começa a se deitar.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="pad" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow">Gráfico 2 · a mesma curva, em gente</span>
+      <h2>O taco de hóquei — e o momento em que ele entorta</h2>
+      <p>População mundial de 10.000 a.C. a 2100. Doze mil anos quase rente ao chão; depois de 1800, quase na vertical.</p>
+    </div>
+    <figure class="card rv">
+      <svg id="g2" viewBox="0 0 480 330"></svg>
+      <figcaption>Histórico até 2024 e projeção média da ONU (World Population Prospects 2024) daí em diante. A ponta já está entortando: pico de 10,3 bilhões por volta de 2084 e queda depois — a primeira vez em séculos que a humanidade encolherá sem guerra nem peste.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="pad" style="padding-top:0">
+  <div class="wrap charts">
+    <figure class="card rv">
+      <span class="eyebrow" style="margin-bottom:6px">Gráfico 3</span>
+      <h3>Expectativa de vida ao nascer</h3>
+      <svg id="g3" viewBox="0 0 440 300"></svg>
+      <figcaption>Média mundial. Dobrou em 120 anos — o maior ganho de bem-estar material da história, e o menos comemorado. A queda em 2021 é a Covid-19.</figcaption>
+    </figure>
+    <figure class="card rv">
+      <span class="eyebrow" style="margin-bottom:6px">Gráfico 4</span>
+      <h3>Energia primária consumida no mundo</h3>
+      <svg id="g4" viewBox="0 0 440 300"></svg>
+      <figcaption>Exajoules por ano. Cresceu 100× desde 1800. Ainda mais de 80% vem de combustíveis fósseis — a transição energética é lenta mesmo quando parece rápida.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<div id="footer-root"></div>
+
+<script src="assets/js/dados.js"></script>
+<script src="assets/js/trilha.js"></script>
+<script src="assets/js/common.js"></script>
+<script>
+montarNav('dados.html');
+
+/* ---------- calculadora pessoal ---------- */
+const popAno=y=>{for(let i=1;i<SERIES.pop.length;i++){if(y<=SERIES.pop[i][0]){
+  const[a,b]=[SERIES.pop[i-1],SERIES.pop[i]];return a[1]+(b[1]-a[1])*(y-a[0])/(b[0]-a[0])}}return 8300};
+(function(){
+  const inp=$('#ano'), box=$('#stats'), btnCartao=$('#btn-cartao');
+  let statsAtuais=[], anoAtual=2004;
+  function calc(){
+    const y=Math.min(Math.max(+inp.value||2004,1900),AGORA), idade=AGORA-y;
+    const pct=idade/TOTAL*100, segs=idade/(TOTAL/86400), pop=popAno(y);
+    const ger=Math.round(TOTAL/25/1000), idade2084=2084-y;
+    const S=[
+      [`${idade} anos`,'sua idade — e sua fatia inteira de história'],
+      [`${pct.toFixed(5).replace('.',',')}%`,'de toda a existência da linhagem humana'],
+      [`${segs.toFixed(2).replace('.',',')} s`,'é o que sua vida dura no relógio de 24 horas'],
+      [`${(pop/1000).toFixed(1).replace('.',',')} bi`,'pessoas vivas no mundo quando você nasceu'],
+      [`${nf(ger)} mil`,'gerações entre você e a primeira ferramenta de pedra'],
+      [idade2084>0?`${idade2084} anos`:'—', idade2084>0?'é a idade que você teria em 2084, o pico populacional projetado':'']
+    ];
+    box.innerHTML=S.map(([n,l])=>`<div class="stat"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
+    statsAtuais=S; anoAtual=y;
+  }
+  inp.addEventListener('input',calc); calc();
+
+  /* ---------- cartão pessoal (PNG) ---------- */
+  function quebrarTexto(ctx,texto,x,y,maxW,lineH){
+    const palavras=texto.split(' ');
+    let linha='', yy=y;
+    palavras.forEach(p=>{
+      const teste=linha+p+' ';
+      if(ctx.measureText(teste).width>maxW && linha){ ctx.fillText(linha.trim(),x,yy); linha=p+' '; yy+=lineH; }
+      else linha=teste;
+    });
+    ctx.fillText(linha.trim(),x,yy);
+    return yy;
+  }
+  async function gerarCartao(y, stats){
+    const era = ERAS.find(e=>y>=e.de && y<=e.ate) || ERAS[ERAS.length-1];
+    const W=1000,H=1400;
+    const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    const ctx=cv.getContext('2d');
+    if(document.fonts){
+      await Promise.all([
+        document.fonts.load('900 190px Fraunces'),
+        document.fonts.load('italic 400 34px Fraunces'),
+        document.fonts.load('700 22px "JetBrains Mono"'),
+        document.fonts.load('700 46px "JetBrains Mono"'),
+        document.fonts.load('400 20px Archivo'),
+      ]).catch(()=>{});
+    }
+    ctx.fillStyle='#0a0a0a'; ctx.fillRect(0,0,W,H);
+    const grad=ctx.createRadialGradient(W/2,140,40,W/2,140,780);
+    grad.addColorStop(0, era.cor+'40'); grad.addColorStop(1,'#0a0a0a00');
+    ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+
+    ctx.textAlign='center';
+    ctx.fillStyle=era.cor; ctx.font='700 22px "JetBrains Mono", monospace';
+    ctx.fillText('3,3 MILHÕES · CARTÃO PESSOAL', W/2, 100);
+
+    ctx.fillStyle='#fff'; ctx.font='900 190px Fraunces, serif';
+    ctx.fillText(String(y), W/2, 330);
+
+    ctx.fillStyle=era.cor; ctx.font='italic 400 34px Fraunces, serif';
+    ctx.fillText(era.nome, W/2, 385);
+
+    ctx.strokeStyle='rgba(255,255,255,.16)'; ctx.beginPath();
+    ctx.moveTo(120,430); ctx.lineTo(W-120,430); ctx.stroke();
+
+    const cellW=(W-160)/2, startX=80, startY=500, rowH=160;
+    stats.forEach(([n,l],i)=>{
+      const col=i%2, row=Math.floor(i/2);
+      const cx=startX+col*cellW+cellW/2, cy=startY+row*rowH;
+      ctx.fillStyle=era.cor; ctx.font='700 44px "JetBrains Mono", monospace';
+      ctx.fillText(n, cx, cy);
+      ctx.fillStyle='rgba(255,255,255,.55)'; ctx.font='400 19px Archivo, sans-serif';
+      quebrarTexto(ctx, l, cx, cy+34, cellW-30, 25);
+    });
+
+    ctx.strokeStyle='rgba(255,255,255,.16)'; ctx.beginPath();
+    ctx.moveTo(120,H-110); ctx.lineTo(W-120,H-110); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.45)'; ctx.font='700 20px "JetBrains Mono", monospace';
+    ctx.fillText('3,3 MILHÕES — A HISTÓRIA HUMANA', W/2, H-65);
+    ctx.fillStyle='rgba(255,255,255,.3)'; ctx.font='400 16px "JetBrains Mono", monospace';
+    ctx.fillText(location.hostname||'história, comprimida', W/2, H-38);
+
+    return cv;
+  }
+  btnCartao.addEventListener('click', async ()=>{
+    btnCartao.disabled=true; const txt0=btnCartao.textContent;
+    btnCartao.textContent='gerando…';
+    try{
+      const cv = await gerarCartao(anoAtual, statsAtuais);
+      const a=document.createElement('a');
+      a.download=`3,3-milhoes-${anoAtual}.png`;
+      a.href=cv.toDataURL('image/png');
+      document.body.appendChild(a); a.click(); a.remove();
+      btnCartao.textContent='✓ baixado'; btnCartao.classList.add('ok');
+      setTimeout(()=>{ btnCartao.textContent=txt0; btnCartao.classList.remove('ok'); },1800);
+    }catch(err){
+      btnCartao.textContent='erro ao gerar — tente de novo';
+      setTimeout(()=>{ btnCartao.textContent=txt0; },2200);
+    }
+    btnCartao.disabled=false;
+  });
+})();
+
+/* ---------- helpers de eixo/grade ---------- */
+function eixo(s,L,R,T,H,B,W,x0,x1,ticks,fmt){
+  ticks.forEach(([v,lab])=>{
+    const x = L+(v-x0)/(x1-x0)*(W-L-R);
+    s.appendChild(svgEl('line',{x1:x,x2:x,y1:T,y2:H-B,stroke:'var(--line2)','stroke-width':1}));
+    const t=svgEl('text',{x,y:H-B+16,'text-anchor':'middle',fill:'var(--dim2)','font-size':10.5,
+      'font-family':"'JetBrains Mono',monospace"}); t.textContent=lab; s.appendChild(t);
+  });
+}
+
+/* ---------- gráfico 1: rupturas ---------- */
+(function(){
+  const s=$('#g1'),L=54,R=16,T=20,B=58,W=480,H=330,pw=W-L-R,ph=H-T-B,yMax=6.6,yMin=1;
+  const RUPT=SERIES.rupturas;
+  const Y=v=>T+(yMax-Math.log10(v))/(yMax-yMin)*ph, X=i=>L+i*(pw/(RUPT.length-1));
+  [[1,'10 anos'],[2,'100'],[3,'1.000'],[4,'10 mil'],[5,'100 mil'],[6,'1 milhão']].forEach(([p,l])=>{
+    const y=T+(yMax-p)/(yMax-yMin)*ph;
+    s.appendChild(svgEl('line',{x1:L,x2:W-R,y1:y,y2:y,stroke:'var(--line2)','stroke-width':1}));
+    const t=svgEl('text',{x:L-8,y:y+4,'text-anchor':'end',fill:'var(--dim2)','font-size':11,
+      'font-family':"'JetBrains Mono',monospace"}); t.textContent=l; s.appendChild(t);
+  });
+  s.appendChild(svgEl('line',{x1:L,x2:L,y1:T,y2:T+ph,stroke:'var(--dim)','stroke-width':1.2}));
+  const d=RUPT.map((r,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(r[1]).toFixed(1)}`).join(' ');
+  const path=svgEl('path',{d,fill:'none',stroke:'var(--paleo)','stroke-width':2.6,
+    'stroke-linejoin':'round','stroke-linecap':'round'}); s.appendChild(path);
+  const len=1400; path.style.strokeDasharray=len; path.style.strokeDashoffset=len;
+  new IntersectionObserver(e=>{if(e[0].isIntersecting){
+    path.style.transition='stroke-dashoffset 2.2s ease-out'; path.style.strokeDashoffset=0}},
+    {threshold:.3}).observe(s);
+  RUPT.forEach((r,i)=>{
+    const c=svgEl('circle',{cx:X(i),cy:Y(r[1]),r:5,fill:'var(--panel)',stroke:'var(--paleo)','stroke-width':2.2});
+    const hit=svgEl('circle',{cx:X(i),cy:Y(r[1]),r:16,fill:'transparent',style:'cursor:pointer'});
+    const on=ev=>showTip(ev.clientX,ev.clientY,`${i+1} · ${r[2]}`,
+      `<b style="display:inline;font-family:Archivo;font-size:14px;letter-spacing:0;text-transform:none">${r[0]}</b><br>${r[3]}`);
+    hit.addEventListener('mouseenter',on); hit.addEventListener('mousemove',on); hit.addEventListener('mouseleave',hideTip);
+    s.appendChild(c); s.appendChild(hit);
+    const t=svgEl('text',{x:X(i),y:T+ph+20,'text-anchor':'middle',fill:'var(--dim2)','font-size':11,
+      'font-family':"'JetBrains Mono',monospace"}); t.textContent=i+1; s.appendChild(t);
+  });
+})();
+
+/* ---------- gráfico 2: taco de hóquei ---------- */
+(function(){
+  const s=$('#g2'),L=50,R=18,T=26,B=54,W=480,H=330,pw=W-L-R,ph=H-T-B,x0=-10000,x1=2100,yM=11000;
+  const X=y=>L+(y-x0)/(x1-x0)*pw, Y=v=>T+(1-v/yM)*ph;
+  [0,2,4,6,8,10].forEach(b=>{const y=Y(b*1000);
+    s.appendChild(svgEl('line',{x1:L,x2:W-R,y1:y,y2:y,stroke:'var(--line2)','stroke-width':1}));
+    const t=svgEl('text',{x:L-8,y:y+4,'text-anchor':'end',fill:'var(--dim2)','font-size':11,
+      'font-family':"'JetBrains Mono',monospace"}); t.textContent=b+' bi'; s.appendChild(t);});
+  [[-10000,'10.000 a.C.','start'],[-5000,'5.000 a.C.','middle'],[1,'ano 1','middle'],
+   [2100,'2100','end']].forEach(([yr,l,an])=>{
+    s.appendChild(svgEl('line',{x1:X(yr),x2:X(yr),y1:T,y2:T+ph,stroke:'var(--line2)','stroke-width':1}));
+    const t=svgEl('text',{x:X(yr),y:T+ph+18,'text-anchor':an,fill:'var(--dim2)','font-size':10.5,
+      'font-family':"'JetBrains Mono',monospace"}); t.textContent=l; s.appendChild(t);});
+  const p=a=>a.map((q,i)=>`${i?'L':'M'}${X(q[0]).toFixed(1)} ${Y(q[1]).toFixed(1)}`).join(' ');
+  s.appendChild(svgEl('path',{d:p(SERIES.pop)+` L${X(2024)} ${Y(0)} L${X(x0)} ${Y(0)} Z`,fill:'var(--neo)',opacity:.12}));
+  const main=svgEl('path',{d:p(SERIES.pop),fill:'none',stroke:'var(--neo)','stroke-width':2.8,'stroke-linejoin':'round'});
+  s.appendChild(main);
+  const dl=1600; main.style.strokeDasharray=dl; main.style.strokeDashoffset=dl;
+  new IntersectionObserver(e=>{if(e[0].isIntersecting){
+    main.style.transition='stroke-dashoffset 2.4s ease-out'; main.style.strokeDashoffset=0}},{threshold:.3}).observe(s);
+  s.appendChild(svgEl('path',{d:p(SERIES.popProj),fill:'none',stroke:'var(--neo)','stroke-width':2.2,
+    'stroke-dasharray':'5 4',opacity:.7}));
+  s.appendChild(svgEl('circle',{cx:X(2084),cy:Y(10300),r:4.6,fill:'var(--antiga)'}));
+  const lab=svgEl('text',{x:X(2084)-9,y:Y(10300)-10,'text-anchor':'end',fill:'var(--antiga)','font-size':11.5,
+    'font-weight':700,'font-family':"'JetBrains Mono',monospace"}); lab.textContent='pico: 10,3 bi em 2084'; s.appendChild(lab);
+})();
+
+/* ---------- gráfico genérico de linha (vida / energia) ---------- */
+function linhaSimples(svgId, data, cor, fmtY, unidade){
+  const s=$(svgId),L=48,R=14,T=18,B=34,W=440,H=300,pw=W-L-R,ph=H-T-B;
+  const x0=data[0][0], x1=data[data.length-1][0];
+  const y0=0, y1=Math.max(...data.map(d=>d[1]))*1.12;
+  const X=y=>L+(y-x0)/(x1-x0)*pw, Y=v=>T+(1-(v-y0)/(y1-y0))*ph;
+  const yticks=4;
+  for(let i=0;i<=yticks;i++){
+    const v=y0+(y1-y0)*i/yticks, y=Y(v);
+    s.appendChild(svgEl('line',{x1:L,x2:W-R,y1:y,y2:y,stroke:'var(--line2)','stroke-width':1}));
+    const t=svgEl('text',{x:L-7,y:y+4,'text-anchor':'end',fill:'var(--dim2)','font-size':10,
+      'font-family':"'JetBrains Mono',monospace"}); t.textContent=fmtY(v); s.appendChild(t);
+  }
+  [data[0][0],data[Math.floor(data.length/2)][0],data[data.length-1][0]].forEach(yr=>{
+    const t=svgEl('text',{x:X(yr),y:H-B+16,'text-anchor':'middle',fill:'var(--dim2)','font-size':10,
+      'font-family':"'JetBrains Mono',monospace"}); t.textContent=yr; s.appendChild(t);
+  });
+  const p=data.map((d,i)=>`${i?'L':'M'}${X(d[0]).toFixed(1)} ${Y(d[1]).toFixed(1)}`).join(' ');
+  s.appendChild(svgEl('path',{d:p+` L${X(x1)} ${Y(y0)} L${X(x0)} ${Y(y0)} Z`,fill:cor,opacity:.10}));
+  const line=svgEl('path',{d:p,fill:'none',stroke:cor,'stroke-width':2.4,'stroke-linejoin':'round'});
+  s.appendChild(line);
+  const dl=1200; line.style.strokeDasharray=dl; line.style.strokeDashoffset=dl;
+  new IntersectionObserver(e=>{if(e[0].isIntersecting){
+    line.style.transition='stroke-dashoffset 1.8s ease-out'; line.style.strokeDashoffset=0}},{threshold:.3}).observe(s);
+  data.forEach(d=>{
+    const hit=svgEl('circle',{cx:X(d[0]),cy:Y(d[1]),r:9,fill:'transparent',style:'cursor:pointer'});
+    const dot=svgEl('circle',{cx:X(d[0]),cy:Y(d[1]),r:2.6,fill:cor});
+    const on=ev=>showTip(ev.clientX,ev.clientY,d[0],`${fmtY(d[1])} ${unidade}`);
+    hit.addEventListener('mouseenter',on); hit.addEventListener('mousemove',on); hit.addEventListener('mouseleave',hideTip);
+    s.appendChild(dot); s.appendChild(hit);
+  });
+}
+linhaSimples('#g3', SERIES.vida, 'var(--media)', v=>v.toFixed(0), 'anos');
+linhaSimples('#g4', SERIES.energia, 'var(--moderna)', v=>nf(v), 'EJ/ano');
+</script>
+</body>
+</html>

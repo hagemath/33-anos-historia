@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O futuro — 3,3 Milhões</title>
+<meta name="description" content="Simulador de cenários até 2100 e projeções organizadas por grau de confiança.">
+<script>(function(){try{var t=localStorage.getItem('tema');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark';}catch(e){}})();</script>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="3,3 Milhões">
+<meta name="theme-color" content="#171512">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="3,3 Milhões">
+<meta property="og:title" content="O futuro — 3,3 Milhões">
+<meta property="og:description" content="Simulador de cenários até 2100 e projeções organizadas por grau de confiança.">
+<meta property="og:image" content="assets/img/capa.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+.fut-grid{display:grid;grid-template-columns:300px 1fr;gap:30px;align-items:start}
+.sliders{background:var(--panel);border:1px solid var(--line);padding:22px 20px;border-radius:12px}
+.sl{margin-bottom:24px} .sl:last-child{margin-bottom:0}
+.sl-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.sl-top span:first-child{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink)}
+.sl-top span:last-child{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--era)}
+.sl-desc{font-size:12.5px;color:var(--dim);margin-top:6px;line-height:1.45}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;background:var(--line);
+  outline:none;border-radius:2px;margin:6px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+  background:var(--era);cursor:grab;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--era)}
+.out{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);
+  margin-top:18px;border-radius:8px;overflow:hidden}
+.out div{background:var(--bg);padding:16px}
+.out .n{font-family:'JetBrains Mono',monospace;font-size:25px;font-weight:700;color:var(--era);letter-spacing:-.03em}
+.out .l{font-size:12px;color:var(--dim);margin-top:5px}
+
+.bloco{border-left:2px solid var(--c);padding-left:20px;margin-bottom:36px;scroll-margin-top:calc(var(--navh,64px) + 20px)}
+.pin-frame .pf-nm{font-size:clamp(30px,5.4vw,68px)}
+.pin-frame .conf-row{display:flex;align-items:center;gap:10px;margin:14px 0}
+.pin-frame .conf-row .dots i{border-color:rgba(255,255,255,.4)}
+.pin-frame .conf-row .dots i.on{background:var(--c);border-color:var(--c)}
+.pin-frame .conf-lab{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;
+  text-transform:uppercase;color:rgba(255,255,255,.55)}
+.bloco .faixa{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--c);margin-bottom:5px}
+.conf{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:9px 0 14px}
+.dots{display:inline-flex;gap:3px}
+.dots i{width:7px;height:7px;border:1px solid var(--c);border-radius:50%;display:block}
+.dots i.on{background:var(--c)}
+.bloco details{border-bottom:1px solid var(--line)}
+.bloco summary{padding:13px 0;cursor:pointer;list-style:none;display:flex;gap:12px;
+  align-items:baseline;font-size:15.5px;font-weight:500;transition:color .2s}
+.bloco summary::-webkit-details-marker{display:none}
+.bloco summary:hover{color:var(--c)}
+.bloco summary::after{content:"+";margin-left:auto;font-family:'JetBrains Mono',monospace;
+  color:var(--c);font-size:16px;transition:transform .25s}
+.bloco details[open] summary::after{transform:rotate(45deg)}
+.bloco summary em{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:10px;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--c);flex:0 0 auto;width:98px}
+.bloco .body{padding:0 0 16px 110px;font-size:15px;color:var(--dim)}
+.bloco .body b{color:var(--ink)}
+@media (max-width:820px){.fut-grid{grid-template-columns:1fr}}
+@media (max-width:560px){.bloco .body{padding-left:0}.bloco summary{flex-wrap:wrap;gap:4px}.bloco summary em{width:100%}}
+</style>
+</head>
+<body>
+<div id="nav-root"></div>
+
+<header class="dark-hero" style="--c:var(--moderna)">
+  <div class="wrap">
+    <span class="eyebrow rv-big">O futuro · 05</span>
+    <h1 class="rv-big d1">Três alavancas<em>que decidem 2100</em></h1>
+    <p class="rv-big d2">Fecundidade, ação climática e ritmo tecnológico. Os limites vêm dos cenários alto e baixo da ONU e do Climate Action Tracker — <b style="color:#fff">isto não é um modelo científico</b>, é um mapa das faixas plausíveis.</p>
+  </div>
+  <div class="scrollcue"><span>role</span>
+    <svg width="14" height="20" viewBox="0 0 14 20" fill="none" aria-hidden="true">
+      <path d="M7 1v16M1 11l6 6 6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</header>
+
+<section class="pin-wrap" id="pinwrap">
+  <div class="pin-stage">
+    <div class="pin-count" id="pincount"></div>
+    <div id="pinframes"></div>
+    <div class="pin-dots" id="pindots"></div>
+  </div>
+</section>
+
+<section class="wrap pad-sm">
+  <div class="fut-grid rv">
+    <div class="sliders" id="sliders"></div>
+    <figure class="card">
+      <svg id="g3" viewBox="0 0 480 320"></svg>
+      <div class="out" id="out"></div>
+      <figcaption id="fut-cap"></figcaption>
+    </figure>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="pad">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow">As projeções</span>
+      <h2>Os próximos séculos, por grau de confiança</h2>
+      <p>Organizado por quanto se pode confiar, não por quanto é interessante. Quatro bolinhas cheias = isto é aritmética. Uma = imaginação disciplinada. Clique para abrir cada item.</p>
+    </div>
+    <div id="blocos" class="rv"></div>
+  </div>
+</section>
+
+<section class="pad" style="padding-top:0">
+  <div class="wrap narrow">
+    <div class="sec-head rv">
+      <span class="eyebrow" style="color:var(--moderna)">Controle de qualidade</span>
+      <h2 style="font-size:30px">Por que quase toda previsão erra</h2>
+      <p>O histórico da futurologia é ruim o bastante para merecer seção própria. Os erros seguem padrões — conhecê-los é a melhor defesa contra este próprio site.</p>
+    </div>
+    <div class="rv">
+      <table>
+        <thead><tr><th>Padrão</th><th>Como se manifesta</th></tr></thead>
+        <tbody>
+          <tr><td>Lei de Amara</td><td>Superestimamos o efeito em 5 anos e subestimamos em 50. O e-commerce "fracassou" em 2001 e engoliu o varejo em 2020.</td></tr>
+          <tr><td>Extrapolação cega</td><td>Em 1894 previa-se Londres soterrada sob 3 metros de esterco de cavalo em 50 anos. Veio o automóvel.</td></tr>
+          <tr><td>Viés do hardware</td><td>1950 previu foguetes e computadores; não previu a pílula, o feminismo, nem o colapso da fecundidade.</td></tr>
+          <tr><td>Cegueira ao lento</td><td>As maiores mudanças são demográficas e institucionais — não têm data de lançamento, então não viram manchete.</td></tr>
+          <tr><td>Ruído catastrófico</td><td>Guerras e pandemias são prováveis em qualquer século e impossíveis de datar. Nenhuma previsão de 1910 continha 1914.</td></tr>
+          <tr><td>Curva confundida</td><td>Tratar a metade de baixo de um S como exponencial eterna. O erro central de quase toda previsão otimista.</td></tr>
+        </tbody>
+      </table>
+      <div class="callout">
+        <p><strong>A regra prática.</strong> Quanto mais uma previsão depende de gente já nascida, mais confiável ela é. Quem terá 60 anos em 2086 já está aqui — por isso a demografia acerta. Quem inventará o que dominará 2086 talvez nem tenha nascido — por isso a tecnologia erra.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer-root"></div>
+
+<script src="assets/js/dados.js"></script>
+<script src="assets/js/trilha.js"></script>
+<script src="assets/js/common.js"></script>
+<script>
+montarNav('futuro.html');
+
+/* ---------- simulador ---------- */
+const VAR={
+ baixa:[[2024,8.2],[2035,8.6],[2050,8.9],[2065,8.8],[2080,8.2],[2100,7.0]],
+ media:[[2024,8.2],[2035,8.8],[2050,9.7],[2065,10.0],[2080,10.3],[2100,10.2]],
+ alta: [[2024,8.2],[2035,9.1],[2050,10.4],[2065,11.5],[2080,12.7],[2100,14.4]]
+};
+(function(){
+  const SL=[
+   {id:'fec',lab:'Fecundidade global',v:50,fmt:v=>v<25?'em queda forte':v<45?'em queda':v<58?'próxima da projeção da ONU':v<78?'acima do esperado':'alta',
+    d:'A média mundial hoje é de 2,25 filhos por mulher e cai. Os extremos deste controle são as variantes baixa e alta da ONU para 2100.'},
+   {id:'cli',lab:'Ação climática',v:35,fmt:v=>(4.0-(v/100)*2.5).toFixed(1).replace('.',',')+' °C em 2100',
+    d:'35 é aproximadamente onde estamos: as políticas hoje em vigor apontam para ~2,6 °C. 100 equivale a cumprir todas as metas de neutralidade já anunciadas.'},
+   {id:'tec',lab:'Ritmo tecnológico',v:55,fmt:v=>v<30?'platô — o S atual satura':v<60?'contínuo, sem ruptura':v<85?'nova curva S começa':'ruptura rápida',
+    d:'A alavanca mais incerta de todas. Não altera o gráfico: altera o texto do cenário, porque ninguém sabe traduzir isso em número honesto.'}
+  ];
+  $('#sliders').innerHTML = SL.map(s=>`<div class="sl">
+    <div class="sl-top"><span>${s.lab}</span><span id="v-${s.id}"></span></div>
+    <input type="range" id="s-${s.id}" min="0" max="100" value="${s.v}" aria-label="${s.lab}">
+    <div class="sl-desc">${s.d}</div></div>`).join('');
+
+  const s=$('#g3'),L=44,R=18,T=24,B=48,W=480,H=320,pw=W-L-R,ph=H-T-B,x0=2024,x1=2100,yM=15;
+  const X=y=>L+(y-x0)/(x1-x0)*pw, Y=v=>T+(1-v/yM)*ph;
+  [0,3,6,9,12,15].forEach(b=>{const y=Y(b);
+    s.appendChild(svgEl('line',{x1:L,x2:W-R,y1:y,y2:y,stroke:'var(--line2)','stroke-width':1}));
+    const t=svgEl('text',{x:L-8,y:y+4,'text-anchor':'end',fill:'var(--dim2)','font-size':10.5,
+      'font-family':"'JetBrains Mono',monospace"}); t.textContent=b+' bi'; s.appendChild(t);});
+  [2024,2050,2075,2100].forEach(yr=>{
+    s.appendChild(svgEl('line',{x1:X(yr),x2:X(yr),y1:T,y2:T+ph,stroke:'var(--line2)','stroke-width':1}));
+    const t=svgEl('text',{x:X(yr),y:T+ph+18,'text-anchor':yr===2024?'start':yr===2100?'end':'middle',
+      fill:'var(--dim2)','font-size':10.5,'font-family':"'JetBrains Mono',monospace"}); t.textContent=yr; s.appendChild(t);});
+  const p=a=>a.map((q,i)=>`${i?'L':'M'}${X(q[0]).toFixed(1)} ${Y(q[1]).toFixed(1)}`).join(' ');
+  s.appendChild(svgEl('path',{d:p(VAR.media),fill:'none',stroke:'var(--dim2)','stroke-width':1.4,
+    'stroke-dasharray':'4 4',opacity:.6}));
+  const proLab=svgEl('text',{x:X(2100),y:Y(10.2)-8,'text-anchor':'end',fill:'var(--dim2)','font-size':10,
+    'font-family':"'JetBrains Mono',monospace"}); proLab.textContent='projeção média da ONU'; s.appendChild(proLab);
+  const linha=svgEl('path',{fill:'none',stroke:'var(--era)','stroke-width':3,'stroke-linejoin':'round'});
+  const area=svgEl('path',{fill:'var(--era)',opacity:.10});
+  s.appendChild(area); s.appendChild(linha);
+  const dot=svgEl('circle',{r:5,fill:'var(--era)'}); s.appendChild(dot);
+
+  const lerp=(a,b,t)=>a.map((q,i)=>[q[0],q[1]+(b[i][1]-q[1])*t]);
+  const out=$('#out'), cap=$('#fut-cap');
+  function upd(){
+    const f=+$('#s-fec').value,c=+$('#s-cli').value,t=+$('#s-tec').value;
+    SL.forEach(x=>$('#v-'+x.id).textContent=x.fmt(+$('#s-'+x.id).value));
+    const curva = f<50 ? lerp(VAR.baixa,VAR.media,f/50) : lerp(VAR.media,VAR.alta,(f-50)/50);
+    linha.setAttribute('d',p(curva));
+    area.setAttribute('d',p(curva)+` L${X(2100)} ${Y(0)} L${X(2024)} ${Y(0)} Z`);
+    const p2100=curva[curva.length-1][1], pico=Math.max(...curva.map(q=>q[1]));
+    const anoPico=curva.find(q=>q[1]===pico)[0];
+    dot.setAttribute('cx',X(anoPico)); dot.setAttribute('cy',Y(pico));
+    const temp=4.0-(c/100)*2.5;
+    out.innerHTML=`<div><div class="n">${p2100.toFixed(1).replace('.',',')} bi</div>
+        <div class="l">população mundial em 2100</div></div>
+      <div><div class="n">+${temp.toFixed(1).replace('.',',')} °C</div>
+        <div class="l">aquecimento em 2100, sobre o nível pré-industrial</div></div>`;
+    const A = p2100<8.5?'Um mundo que encolhe rápido: força de trabalho minguante, previdência sob pressão e cidades com vazios demográficos.'
+      : p2100<11.5?'O cenário central: pico por volta de 2084 e declínio suave, com um planeta muito mais velho do que qualquer sociedade já administrou.'
+      : 'Crescimento persistente concentrado na África subsaariana e no sul da Ásia, com pressão pesada sobre alimento, água e energia.';
+    const B = temp<2.0?'Aquecimento contido perto do limite de Paris — exige que praticamente todas as metas de neutralidade sejam cumpridas.'
+      : temp<2.8?'A trajetória atual. Adaptação vira setor econômico de peso: irrigação, refrigeração, defesa costeira, seguros.'
+      : 'Território de impactos severos: eventos extremos frequentes, migração climática em escala e forte pressão para tentar geoengenharia solar.';
+    const C = t<30?'Sem uma nova curva S, a produtividade estagna e a conta demográfica fica muito mais dura de pagar.'
+      : t<60?'Progresso contínuo sem ruptura — o cenário mais frequente na história, e o menos comentado.'
+      : t<85?'Uma nova curva começa embaixo da atual: energia, biologia ou automação assumem o papel que o vapor teve em 1769.'
+      : 'Ruptura rápida descola crescimento econômico de população. A pergunta política deixa de ser produção e passa a ser distribuição.';
+    cap.innerHTML=`${A} ${B} ${C}<br><br><b style="color:var(--dim)">Isto não é um modelo científico</b> — é uma interpolação entre as variantes publicadas pela ONU e as faixas do Climate Action Tracker, feita para mostrar o tamanho da incerteza, não para prever.`;
+  }
+  SL.forEach(x=>$('#s-'+x.id).addEventListener('input',upd));
+  upd();
+})();
+
+/* ================= SEQUÊNCIA CINEMATOGRÁFICA (séculos) ================= */
+(function(){
+  const wrap=$('#pinwrap'), framesEl=$('#pinframes'), dotsEl=$('#pindots'), countEl=$('#pincount');
+  const N = BLOCOS.length;
+  wrap.style.height = (N*85)+'vh';
+
+  framesEl.innerHTML = BLOCOS.map((b,i)=>`
+    <div class="pin-frame" data-i="${i}" style="--c:${b.cor};background:radial-gradient(ellipse 75% 65% at 20% 65%, ${b.cor}28, transparent 68%)">
+      <div class="pf-txt">
+        <div class="pf-per">${b.faixa}</div>
+        <div class="pf-nm">${b.titulo}</div>
+        <div class="conf-row">
+          <span class="dots">${[1,2,3,4].map(k=>`<i class="${k<=b.conf?'on':''}"></i>`).join('')}</span>
+          <span class="conf-lab">confiança ${b.conf}/4</span>
+        </div>
+        <p class="pf-sb">${b.intro}</p>
+        <a class="pf-cta" href="#bloco-${i}">ver detalhes ↓</a>
+      </div>
+    </div>`).join('');
+  dotsEl.innerHTML = BLOCOS.map(b=>`<i style="--c:${b.cor}"></i>`).join('');
+
+  const frames=$$('.pin-frame', framesEl), dots=$$('i', dotsEl);
+  montarPinScroll(wrap, frames, dots, idx=>{
+    countEl.textContent = String(idx+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');
+  });
+})();
+
+/* ---------- blocos de previsão ---------- */
+(function(){
+  const c=$('#blocos');
+  const rot=["","imaginação disciplinada","cenário plausível","projeção razoável","praticamente aritmética"];
+  BLOCOS.forEach((b,i)=>{
+    const d=document.createElement('div'); d.className='bloco'; d.id='bloco-'+i; d.style.setProperty('--c',b.cor);
+    d.innerHTML=`<div class="faixa">${b.faixa}</div><h3>${b.titulo}</h3>
+      <div class="conf"><span class="dots">${[1,2,3,4].map(i=>`<i class="${i<=b.conf?'on':''}"></i>`).join('')}</span>${rot[b.conf]}</div>
+      <p style="color:var(--dim);font-size:15px;margin-bottom:10px">${b.intro}</p>
+      ${b.itens.map(([t,x])=>`<details><summary><em>${t}</em></summary><div class="body">${x}</div></details>`).join('')}`;
+    c.appendChild(d);
+  });
+})();
+</script>
+</body>
+</html>

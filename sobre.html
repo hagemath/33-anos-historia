@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sobre — 3,3 Milhões</title>
+<meta name="description" content="Fontes, método e limitações deste site sobre a história humana.">
+<script>(function(){try{var t=localStorage.getItem('tema');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark';}catch(e){}})();</script>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="3,3 Milhões">
+<meta name="theme-color" content="#171512">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="3,3 Milhões">
+<meta property="og:title" content="Sobre — 3,3 Milhões">
+<meta property="og:description" content="Fontes, método e limitações deste site sobre a história humana.">
+<meta property="og:image" content="assets/img/capa.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+.tech{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:20px}
+.tech div{background:var(--bg);padding:18px 18px}
+.tech .n{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--era);margin-bottom:6px}
+.tech .v{font-size:14.5px;color:var(--dim)}
+code{font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--bg2);
+  padding:2px 6px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;
+  overflow-x:auto;margin:16px 0}
+pre code{background:none;padding:0}
+</style>
+</head>
+<body>
+<div id="nav-root"></div>
+
+<header class="dark-hero">
+  <div class="wrap">
+    <span class="eyebrow rv-big">Sobre este site</span>
+    <h1 class="rv-big d1">Fontes<em>método e limitações</em></h1>
+    <p class="rv-big d2">Transparência sobre de onde vêm os números, o que é dado e o que é interpretação, e como rodar isto localmente.</p>
+  </div>
+  <div class="scrollcue"><span>role</span>
+    <svg width="14" height="20" viewBox="0 0 14 20" fill="none" aria-hidden="true">
+      <path d="M7 1v16M1 11l6 6 6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</header>
+
+<section class="pad-sm">
+  <div class="wrap narrow rv">
+    <h3>Fontes dos dados</h3>
+    <table style="margin-top:16px">
+      <thead><tr><th>Série</th><th>Fonte</th></tr></thead>
+      <tbody>
+        <tr><td>População</td><td>ONU, World Population Prospects 2024 (histórico e três variantes de projeção — baixa, média, alta — até 2100).</td></tr>
+        <tr><td>Clima</td><td>Climate Action Tracker, novembro de 2025 (trajetória sob políticas atuais e sob metas de neutralidade anunciadas); IPCC AR6 para a faixa completa de cenários.</td></tr>
+        <tr><td>Expectativa de vida</td><td>Estimativas históricas combinadas (Our World in Data / ONU), média mundial.</td></tr>
+        <tr><td>Energia</td><td>Séries históricas de consumo de energia primária mundial, em exajoules.</td></tr>
+        <tr><td>Datas de eventos</td><td>Consenso historiográfico e arqueológico corrente; eventos pré-históricos citam a estimativa central de datação por rádio-carbono ou outras técnicas, sempre com margem de erro.</td></tr>
+        <tr><td>Coordenadas geográficas</td><td>Localização aproximada do centro do evento histórico — cidade, sítio arqueológico ou região.</td></tr>
+        <tr><td>Mapa-múndi</td><td>Geometria de países de domínio público (biblioteca pygal-maps-world), reprojetada para o site.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <p><strong>Datas antigas são estimativas, não fatos exatos.</strong> Quanto mais fundo no Paleolítico, maior a margem de erro — "~800.000 a.C." para o domínio do fogo, por exemplo, resume um debate real entre datas de 400 mil a 1 milhão de anos. A forma da curva é robusta; os pontos individuais, não.</p>
+    </div>
+
+    <h3 style="margin-top:40px">O que é dado e o que é cenário</h3>
+    <p style="color:var(--dim);margin-top:10px">Tudo até 2026 neste site é histórico. De 2026 a cerca de 2050, as projeções (demografia sobretudo) têm confiança alta — as pessoas que terão 25 anos em 2050 já nasceram. A partir daí, e principalmente depois de 2100, o conteúdo é <b style="color:var(--ink)">cenário exploratório</b>, não previsão: uma tentativa de mapear o espaço do plausível, marcada com o grau de confiança correspondente em cada bloco da página "Futuro".</p>
+
+    <h3 style="margin-top:40px">A divisão em seis eras</h3>
+    <p style="color:var(--dim);margin-top:10px">Paleolítico, Neolítico, Antiga, Média, Moderna e Contemporânea é a periodização tradicional europeia. É útil como andaime para organizar 3,3 milhões de anos, mas é uma escolha, não um fato — China, Mesoamérica, África subsaariana e o mundo islâmico viveram cortes históricos completamente diferentes, com seus próprios marcos de ruptura.</p>
+
+    <h3 style="margin-top:40px">Rodando localmente</h3>
+    <p style="color:var(--dim);margin-top:10px">O site é HTML, CSS e JavaScript puros — sem framework, sem build, sem dependência de servidor. Duas formas de abrir:</p>
+    <pre><code># opção 1 — abrir direto
+abra index.html no navegador
+
+# opção 2 — servidor local (recomendado)
+cd pasta-do-projeto
+python3 -m http.server 8000
+# depois acesse http://localhost:8000</code></pre>
+    <p style="color:var(--dim)">A segunda opção evita eventuais bloqueios de segurança que alguns navegadores aplicam a arquivos abertos direto do disco.</p>
+
+    <h3 style="margin-top:40px">O que roda por baixo</h3>
+    <div class="tech">
+      <div><div class="n">Estrutura</div><div class="v">9 páginas HTML estáticas, um arquivo de dados central (dados.js) e um arquivo de utilidades comuns (common.js)</div></div>
+      <div><div class="n">Gráficos</div><div class="v">SVG desenhado em JavaScript puro, sem biblioteca de gráficos</div></div>
+      <div><div class="n">Mapa</div><div class="v">Geometria de países real, projetada por regressão a partir de 15 países de calibração</div></div>
+      <div><div class="n">Ilustrações</div><div class="v">Arte procedural gerada em Python (PIL/NumPy) especificamente para este projeto</div></div>
+      <div><div class="n">Fontes</div><div class="v">Fraunces, Archivo e JetBrains Mono, via Google Fonts</div></div>
+      <div><div class="n">Tema</div><div class="v">Claro/escuro com o botão ☾/☀ no topo — segue o sistema por padrão, e a escolha fica salva no navegador (localStorage), sem conta e sem servidor</div></div>
+      <div><div class="n">Dependências externas</div><div class="v">Nenhuma em tempo de execução — zero frameworks, zero build step</div></div>
+    </div>
+
+    <h3 style="margin-top:40px">Sobre a IA e este site</h3>
+    <p style="color:var(--dim);margin-top:10px">Este site foi construído com o Claude, da Anthropic — código, dados e ilustrações incluídos. Erros de fato podem existir apesar da checagem; se encontrar algum, vale checar a fonte primária antes de repassar.</p>
+  </div>
+</section>
+
+<div id="footer-root"></div>
+
+<script src="assets/js/dados.js"></script>
+<script src="assets/js/trilha.js"></script>
+<script src="assets/js/common.js"></script>
+<script>montarNav('sobre.html');</script>
+</body>
+</html>

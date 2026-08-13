@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa animado — 3,3 Milhões</title>
+<meta name="description" content="180+ eventos geolocalizados e 15 rotas de migração e difusão, do Homo erectus ao tráfico atlântico.">
+<script>(function(){try{var t=localStorage.getItem('tema');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark';}catch(e){}})();</script>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="3,3 Milhões">
+<meta name="theme-color" content="#171512">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="3,3 Milhões">
+<meta property="og:title" content="Mapa animado — 3,3 Milhões">
+<meta property="og:description" content="180+ eventos geolocalizados e 15 rotas de migração e difusão, do Homo erectus ao tráfico atlântico.">
+<meta property="og:image" content="assets/img/capa.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+.toolbar{max-width:var(--maxw);margin:0 auto;padding:0 24px;display:flex;gap:8px;
+  align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.chip{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.07em;
+  text-transform:uppercase;padding:6px 11px;border:1px solid var(--c,var(--line));color:var(--c,var(--dim));
+  background:transparent;border-radius:20px;cursor:pointer;transition:.18s;opacity:.55}
+.chip.on{opacity:1;background:var(--c,var(--dim));color:#fff}
+.toggle-rotas{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10.5px;
+  letter-spacing:.07em;text-transform:uppercase;padding:7px 12px;border:1px solid var(--line);
+  background:var(--bg);border-radius:20px;cursor:pointer;color:var(--dim)}
+.toggle-rotas.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.mapa-stage{position:relative;max-width:var(--maxw);margin:0 auto;padding:0 24px}
+.mapa-box{position:relative;width:100%;border:1px solid var(--line);border-radius:12px;
+  overflow:hidden;background:var(--bg2)}
+.mapa-box img{width:100%;height:auto;display:block;opacity:.9}
+.mapa-ov{position:absolute;inset:0;width:100%;height:100%}
+.mapa-ov .pais{fill:var(--bg2);stroke:var(--bg);stroke-width:1}
+.pt{cursor:pointer;transition:r .15s}
+.pt:hover{filter:brightness(.7)}
+.rota-path{fill:none;stroke-width:1.6;stroke-dasharray:1 7;stroke-linecap:round;
+  animation:flow 1.1s linear infinite;opacity:.85}
+.rota-path.dim{opacity:.08;animation:none}
+.rota-glow{fill:none;stroke-width:5;opacity:.09}
+@keyframes flow{to{stroke-dashoffset:-16}}
+@media (prefers-reduced-motion:reduce){.rota-path{animation:none}}
+
+.legend{max-width:var(--maxw);margin:14px auto 0;padding:0 24px;display:flex;gap:16px;
+  flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+
+.rotas-list{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px}
+.rota-card{background:var(--bg);padding:16px 18px;cursor:pointer;transition:.18s}
+.rota-card:hover,.rota-card.on{background:var(--bg2)}
+.rota-card .rn{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
+.rota-card .rn i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.rota-card .ry{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim2);margin-top:2px}
+.rota-card p{font-size:13.5px;color:var(--dim);margin-top:6px}
+@media (max-width:700px){.rotas-list{grid-template-columns:1fr}}
+
+.mpanel{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);width:min(480px,92vw);
+  background:var(--ink);color:var(--bg);border-radius:12px;padding:18px 20px;z-index:180;
+  transition:transform .3s cubic-bezier(.2,.7,.3,1);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.mpanel.open{transform:translate(-50%,0)}
+.mpanel .close{float:right;background:none;border:0;color:var(--bg);opacity:.55;font-size:18px;cursor:pointer}
+.mpanel .lab{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:#E0973F;margin-bottom:6px}
+.mpanel h4{font-family:'Fraunces',serif;font-size:19px;margin-bottom:8px}
+.mpanel p{font-size:14px;color:var(--bg);opacity:.82;max-width:none}
+.mshare-btn{margin-top:12px;padding:8px 14px;background:none;border:1px solid var(--bg);
+  color:var(--bg);border-radius:6px;cursor:pointer;font-family:'JetBrains Mono',monospace;
+  font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;transition:.18s}
+.mshare-btn:hover{opacity:1}
+
+.mapf-svg{position:absolute;inset:0;width:100%;height:100%}
+.mapf-path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;
+  stroke-dasharray:1 10;animation:mapfflow 1.2s linear infinite}
+.mapf-glow{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.16}
+@keyframes mapfflow{to{stroke-dashoffset:-22}}
+@media (prefers-reduced-motion:reduce){.mapf-path{animation:none}}
+@media (max-width:700px){.pin-stage{height:min(70vh,88vw)}}
+</style>
+</head>
+<body>
+<div id="nav-root"></div>
+
+<header class="dark-hero" style="--c:var(--neo)">
+  <div class="wrap">
+    <span class="eyebrow rv-big">Explore · 02</span>
+    <h1 class="rv-big d1">Onde cada coisa<em>aconteceu de verdade</em></h1>
+    <p class="rv-big d2">180+ eventos geolocalizados e 15 rotas de migração e difusão — do Homo erectus saindo da África ao tráfico atlântico. Clique num ponto para ler; clique numa rota abaixo para isolá-la no mapa.</p>
+  </div>
+  <div class="scrollcue"><span>role</span>
+    <svg width="14" height="20" viewBox="0 0 14 20" fill="none" aria-hidden="true">
+      <path d="M7 1v16M1 11l6 6 6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</header>
+
+<section class="pin-wrap" id="pinwrap">
+  <div class="pin-stage">
+    <div class="pin-count" id="pincount"></div>
+    <div id="pinframes"></div>
+    <div class="pin-dots" id="pindots"></div>
+  </div>
+</section>
+
+<div class="toolbar rv" id="chips"></div>
+<div class="toolbar rv" style="margin-top:-10px">
+  <button class="toggle-rotas on" id="btn-rotas">rotas de migração ligadas</button>
+</div>
+
+<section class="mapa-stage rv" id="mapa-live">
+  <div class="mapa-box">
+    <img src="assets/img/mundo.svg" alt="Mapa-múndi" id="mapa-img">
+    <svg class="mapa-ov" id="ov" viewBox="0 0 2475 1388" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+</section>
+<div class="legend rv" id="legend"></div>
+
+<div class="mpanel" id="mpanel">
+  <button class="close" id="mclose">×</button>
+  <div id="mbody"></div>
+</div>
+
+<section class="pad">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow">Rotas de migração e difusão</span>
+      <h2>15 correntes que redesenharam o mapa</h2>
+      <p>Da saída da África há 70 mil anos ao tráfico atlântico. Clique em qualquer rota para isolá-la.</p>
+    </div>
+    <div class="rotas-list rv" id="rotas-list"></div>
+  </div>
+</section>
+
+<div id="footer-root"></div>
+
+<script src="assets/js/dados.js"></script>
+<script src="assets/js/trilha.js"></script>
+<script src="assets/js/common.js"></script>
+<script>
+montarNav('mapa.html');
+
+let ativos = new Set(ERAS.map(e=>e.id));
+let rotaFoco = null, rotasOn = true;
+
+const ov = $('#ov');
+function pathDe(pts){ return pts.map((p,i)=>`${i?'L':'M'} ${MAPA.x(p[1]).toFixed(1)} ${MAPA.y(p[0]).toFixed(1)}`).join(' '); }
+
+/* ---------- rotas ---------- */
+const gRotas = svgEl('g',{id:'gRotas'}); ov.appendChild(gRotas);
+ROTAS.forEach((r,i)=>{
+  const d = pathDe(r.p);
+  const glow = svgEl('path',{d, class:'rota-glow', stroke:r.cor});
+  const line = svgEl('path',{d, class:'rota-path', stroke:r.cor, 'data-i':i});
+  const dot  = svgEl('circle',{r:5, fill:r.cor, stroke:'#fff','stroke-width':1.4});
+  const anim = svgEl('animateMotion',{dur:(9+i%5)+'s', repeatCount:'indefinite', path:d, rotate:'auto'});
+  dot.appendChild(anim);
+  [glow,line,dot].forEach(el=>{
+    el.addEventListener('mouseenter',ev=>{
+      showTip(ev.clientX, ev.clientY, `${r.ano<0?nf(-r.ano)+' a.C.':r.ano}`, `<b style="display:inline;font-family:Archivo;font-size:13px;letter-spacing:0;text-transform:none">${r.nome}</b><br>${r.txt}`);
+    });
+    el.addEventListener('mousemove',ev=>showTip(ev.clientX,ev.clientY,`${r.ano<0?nf(-r.ano)+' a.C.':r.ano}`,
+      `<b style="display:inline;font-family:Archivo;font-size:13px;letter-spacing:0;text-transform:none">${r.nome}</b><br>${r.txt}`));
+    el.addEventListener('mouseleave',hideTip);
+    el.addEventListener('click',()=>focarRota(i));
+    el.style.cursor='pointer';
+  });
+  gRotas.appendChild(glow); gRotas.appendChild(line); gRotas.appendChild(dot);
+});
+
+/* ================= SEQUÊNCIA CINEMATOGRÁFICA (rotas em destaque) ================= */
+(function(){
+  const nomesDestaque = ["Saída da África","Beríngia e as Américas","Expansão austronésia",
+    "Expansão islâmica","Império Mongol","Tráfico atlântico"]; // rotas mais marcantes, em ordem cronológica
+  const flag = nomesDestaque.map(nome=>ROTAS.findIndex(r=>r.nome===nome)).filter(i=>i>=0);
+  const wrap=$('#pinwrap'), framesEl=$('#pinframes'), dotsEl=$('#pindots'), countEl=$('#pincount');
+  const N = flag.length;
+  wrap.style.height = (N*85)+'vh';
+
+  function bbox(pts){
+    const xs=pts.map(p=>MAPA.x(p[1])), ys=pts.map(p=>MAPA.y(p[0]));
+    const minX=Math.min(...xs), maxX=Math.max(...xs), minY=Math.min(...ys), maxY=Math.max(...ys);
+    const padX=(maxX-minX)*0.3+90, padY=(maxY-minY)*0.3+90;
+    return `${(minX-padX).toFixed(0)} ${(minY-padY).toFixed(0)} ${(maxX-minX+padX*2).toFixed(0)} ${(maxY-minY+padY*2).toFixed(0)}`;
+  }
+
+  framesEl.innerHTML = flag.map((ri,i)=>{
+    const r=ROTAS[ri], d=pathDe(r.p), vb=bbox(r.p);
+    return `<div class="pin-frame" data-i="${i}" style="--c:${r.cor}">
+      <svg class="mapf-svg" viewBox="${vb}" preserveAspectRatio="xMidYMid meet">
+        <path d="${d}" class="mapf-glow" stroke="${r.cor}" stroke-width="24"/>
+        <path d="${d}" class="mapf-path" stroke="${r.cor}" stroke-width="6"/>
+      </svg>
+      <div class="pf-grad"></div>
+      <div class="pf-txt">
+        <div class="pf-per">${r.ano<0?nf(-r.ano)+' a.C.':'ano '+r.ano}</div>
+        <div class="pf-nm">${r.nome}</div>
+        <p class="pf-sb">${r.txt}</p>
+        <a class="pf-cta" href="#mapa-live" data-rota="${ri}">ver esta rota no mapa ↓</a>
+      </div>
+    </div>`;
+  }).join('');
+  dotsEl.innerHTML = flag.map(ri=>`<i style="--c:${ROTAS[ri].cor}"></i>`).join('');
+
+  const frames=$$('.pin-frame', framesEl), dots=$$('i', dotsEl);
+  montarPinScroll(wrap, frames, dots, idx=>{
+    countEl.textContent = String(idx+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');
+  });
+
+  $$('.pf-cta', framesEl).forEach(a=>a.addEventListener('click', e=>{
+    e.preventDefault();
+    focarRota(+a.dataset.rota);
+    $('#mapa-live').scrollIntoView({behavior:'smooth', block:'start'});
+  }));
+})();
+
+function focarRota(i){
+  rotaFoco = rotaFoco===i ? null : i;
+  $$('.rota-path').forEach(p=>p.classList.toggle('dim', rotaFoco!==null && +p.dataset.i!==rotaFoco));
+  $$('.rota-card').forEach((c,k)=>c.classList.toggle('on', rotaFoco===k));
+  if(rotaFoco!==null){
+    const r=ROTAS[rotaFoco];
+    $('#rotas-list').children[rotaFoco].scrollIntoView({block:'nearest',behavior:'smooth'});
+  }
+}
+
+/* ---------- eventos (pontos) ---------- */
+const gEv = svgEl('g',{id:'gEv'}); ov.appendChild(gEv);
+EVENTOS.forEach(ev=>{
+  const isKey = ev.g && ev.g.includes('virada');
+  const c = svgEl('circle',{
+    cx:MAPA.x(ev.ll[1]), cy:MAPA.y(ev.ll[0]), r:isKey?6:3.6,
+    class:'pt', fill:ERA_DE(ev.e).cor, stroke:'#fff', 'stroke-width':isKey?1.6:1.1,
+    'data-era':ev.e
+  });
+  c.addEventListener('mouseenter', e=>showTip(e.clientX,e.clientY, `${ev.r} · ${ERA_DE(ev.e).nome}`,
+    `<b style="display:inline;font-family:Archivo;font-size:13px;letter-spacing:0;text-transform:none">${ev.t.replace(/<[^>]+>/g,'')}</b>`));
+  c.addEventListener('mousemove', e=>showTip(e.clientX,e.clientY, `${ev.r} · ${ERA_DE(ev.e).nome}`,
+    `<b style="display:inline;font-family:Archivo;font-size:13px;letter-spacing:0;text-transform:none">${ev.t.replace(/<[^>]+>/g,'')}</b>`));
+  c.addEventListener('mouseleave', hideTip);
+  c.addEventListener('click', ()=>abrirPainel(ev));
+  gEv.appendChild(c);
+});
+
+function abrirPainel(ev){
+  const era=ERA_DE(ev.e);
+  $('#mbody').innerHTML = `<div class="lab" style="color:${era.cor}">${era.nome} · ${ev.r}</div>
+    <h4>${ev.t}</h4><p>${ev.x||''}</p>
+    <button id="mshare" class="mshare-btn">🔗 copiar link</button>`;
+  $('#mpanel').classList.add('open');
+  montarMagnetico();
+  $('#mshare').onclick=e=>{
+    const url = location.href.replace(/mapa\.html.*$/,`linha.html?ir=${encodeURIComponent(ev.t)}`);
+    navigator.clipboard?.writeText(url).then(()=>{
+      e.target.textContent='✓ link copiado';
+      setTimeout(()=>e.target.textContent='🔗 copiar link',1800);
+    });
+  };
+}
+$('#mclose').onclick=()=>$('#mpanel').classList.remove('open');
+
+/* ---------- chips de era ---------- */
+$('#chips').innerHTML = ERAS.map(e=>`<button class="chip on" data-e="${e.id}" style="--c:${e.cor}">${e.nome}</button>`).join('');
+$$('.chip').forEach(b=>b.addEventListener('click',()=>{
+  const id=b.dataset.e;
+  if(ativos.has(id)){ativos.delete(id); b.classList.remove('on')} else {ativos.add(id); b.classList.add('on')}
+  $$('.pt').forEach(p=>{ p.style.display = ativos.has(p.dataset.era) ? '' : 'none'; });
+}));
+
+$('#btn-rotas').onclick=e=>{
+  rotasOn=!rotasOn; e.target.classList.toggle('on',rotasOn);
+  e.target.textContent = rotasOn? 'rotas de migração ligadas' : 'rotas de migração desligadas';
+  gRotas.style.display = rotasOn? '' : 'none';
+};
+
+/* ---------- legenda ---------- */
+$('#legend').innerHTML = ERAS.map(e=>`<span><i style="background:${e.cor}"></i>${e.nome}</span>`).join('');
+
+/* ---------- lista de rotas ---------- */
+$('#rotas-list').innerHTML = ROTAS.map((r,i)=>`
+  <div class="rota-card" data-i="${i}">
+    <div class="rn"><i style="background:${r.cor}"></i>${r.nome}</div>
+    <div class="ry">${r.ano<0?nf(-r.ano)+' a.C.':'ano '+r.ano}</div>
+    <p>${r.txt}</p>
+  </div>`).join('');
+$$('.rota-card').forEach((c,i)=>c.addEventListener('click',()=>focarRota(i)));
+</script>
+</body>
+</html>

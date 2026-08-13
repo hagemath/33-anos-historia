@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linha do tempo com zoom — 3,3 Milhões</title>
+<meta name="description" content="Zoom logarítmico contínuo por 3,3 milhões de anos, com 180+ eventos, busca e detalhes por era.">
+<script>(function(){try{var t=localStorage.getItem('tema');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark';}catch(e){}})();</script>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="3,3 Milhões">
+<meta name="theme-color" content="#171512">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="3,3 Milhões">
+<meta property="og:title" content="Linha do tempo com zoom — 3,3 Milhões">
+<meta property="og:description" content="Zoom logarítmico contínuo por 3,3 milhões de anos, com 180+ eventos, busca e detalhes por era.">
+<meta property="og:image" content="assets/img/capa.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+.tl-stage{position:sticky;top:var(--navh,64px);z-index:40;background:var(--bg);border-bottom:1px solid var(--line)}
+.tl-toolbar{max-width:var(--maxw);margin:0 auto;padding:12px 24px 0;display:flex;
+  gap:8px;align-items:center;flex-wrap:wrap}
+.era-chip{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.07em;
+  text-transform:uppercase;padding:6px 11px;border:1px solid var(--c);color:var(--c);
+  background:transparent;border-radius:20px;cursor:pointer;transition:.18s;opacity:.55}
+.era-chip.on{opacity:1;background:var(--c);color:#fff}
+.zbtns{display:flex;gap:4px;margin-left:auto}
+.zbtns button{width:30px;height:30px;border:1px solid var(--line);background:var(--bg);border-radius:6px;
+  cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--dim)}
+.zbtns button:hover{border-color:var(--era);color:var(--era)}
+.zbtns button#zdado{font-size:15px}
+#canvaswrap{position:relative;max-width:var(--maxw);margin:0 auto;padding:10px 24px 0}
+#tl{width:100%;height:420px;display:block;cursor:grab;touch-action:none;background:var(--bg)}
+#tl:active{cursor:grabbing}
+#mini{width:100%;height:38px;display:block;margin:0 0 14px;cursor:pointer}
+.tl-hint{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--dim2);
+  padding:8px 24px 14px;max-width:var(--maxw);margin:0 auto;text-align:center}
+.detail{position:fixed;right:0;top:0;bottom:0;width:min(400px,92vw);background:var(--bg);
+  border-left:1px solid var(--line);z-index:150;transform:translateX(100%);transition:transform .32s cubic-bezier(.2,.7,.3,1);
+  box-shadow:-20px 0 50px rgba(0,0,0,.08);overflow-y:auto}
+.detail.open{transform:translateX(0)}
+.detail-in{padding:26px 26px 40px}
+.detail-close{position:absolute;top:18px;right:20px;background:none;border:0;font-size:22px;
+  cursor:pointer;color:var(--dim);line-height:1}
+.detail .era-lab{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--c);margin-bottom:10px}
+.detail .dt{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:var(--c);margin-bottom:6px}
+.detail h3{font-size:26px;margin-bottom:14px}
+.detail p{color:var(--ink);font-size:15.5px;max-width:none}
+.detail .navbtns{display:flex;gap:8px;margin-top:26px}
+.detail .navbtns button{flex:1;padding:10px;border:1px solid var(--line);background:var(--bg);
+  border-radius:7px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:11px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.detail .navbtns button:hover{border-color:var(--c);color:var(--c)}
+.detail .navbtns button.copiado{border-color:var(--neo);color:var(--neo)}
+.scrim{position:fixed;inset:0;background:rgba(23,21,18,.28);z-index:140;opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.open{opacity:1;pointer-events:auto}
+
+/* lista por era abaixo */
+.era-block{padding-top:70px;scroll-margin-top:120px}
+.era-cover{display:grid;grid-template-columns:1fr 300px;gap:32px;align-items:end;
+  border-bottom:2px solid var(--c);padding-bottom:24px;margin-bottom:6px}
+.era-cover img{border-radius:10px;border:1px solid var(--line);aspect-ratio:14/9;object-fit:cover}
+.era-cover .eyebrow{color:var(--c)}
+.evs{border-left:1px solid var(--line);margin-top:6px}
+.ev-row{display:grid;grid-template-columns:120px 1fr;gap:18px;padding:15px 0 15px 20px;
+  border-bottom:1px solid var(--line);position:relative;cursor:pointer;transition:background .2s}
+.ev-row:hover{background:var(--bg2)}
+.ev-row::before{content:"";position:absolute;left:-3.5px;top:23px;width:6px;height:6px;
+  background:var(--c);border-radius:50%}
+.ev-row[data-key]::before{width:10px;height:10px;left:-6px;top:20px}
+.ev-d{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--c);padding-top:2px}
+.ev-t{font-weight:600;font-size:16px}
+.ev-row[data-key] .ev-t{font-family:'Fraunces',serif;font-size:19px;font-weight:600}
+.ev-x{color:var(--dim);font-size:14px;margin-top:4px}
+.vazio{padding:40px 0;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--dim)}
+@media (max-width:820px){.era-cover{grid-template-columns:1fr}.era-cover img{order:-1}}
+@media (max-width:560px){.ev-row{grid-template-columns:1fr;gap:3px;padding-left:16px}}
+</style>
+</head>
+<body>
+<div id="nav-root"></div>
+
+<header class="dark-hero" style="--c:var(--paleo)">
+  <div class="wrap">
+    <span class="eyebrow rv-big">Explore · 01</span>
+    <h1 class="rv-big d1">A linha do tempo<em>com zoom logarítmico</em></h1>
+    <p class="rv-big d2">Arraste para navegar, role o mouse para dar zoom. A escala é logarítmica: você pode ver os 3,3 milhões de anos inteiros ou mergulhar em um único século sem perder a régua de baixo — o mapa de navegação mostra sempre onde você está.</p>
+  </div>
+  <div class="scrollcue"><span>role</span>
+    <svg width="14" height="20" viewBox="0 0 14 20" fill="none" aria-hidden="true">
+      <path d="M7 1v16M1 11l6 6 6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</header>
+
+<div class="tl-stage">
+  <div class="tl-toolbar">
+    <div id="chips"></div>
+    <div class="zbtns">
+      <button id="zout" title="Menos zoom">−</button>
+      <button id="zin" title="Mais zoom">+</button>
+      <button id="zreset" title="Ver tudo">⤢</button>
+      <button id="zhoje" title="Ir para hoje">◉</button>
+      <button id="zdado" title="Evento aleatório">🎲</button>
+    </div>
+  </div>
+  <div id="canvaswrap">
+    <canvas id="tl"></canvas>
+    <canvas id="mini"></canvas>
+  </div>
+</div>
+<p class="tl-hint">arraste para o lado · scroll para zoom · clique num ponto para abrir o evento</p>
+
+<div class="scrim" id="scrim"></div>
+<aside class="detail" id="detail">
+  <div class="detail-in">
+    <button class="detail-close" id="dclose">×</button>
+    <div id="dbody"></div>
+  </div>
+</aside>
+
+<div class="divider"></div>
+
+<section class="wrap pad" id="lista"></section>
+
+<div id="footer-root"></div>
+
+<script src="assets/js/dados.js"></script>
+<script src="assets/js/trilha.js"></script>
+<script src="assets/js/common.js"></script>
+<script>
+montarNav('linha.html');
+
+/* ================= CANVAS TIMELINE COM ZOOM ================= */
+(function(){
+  const OFFSET=0.5;
+  const anosAtras = a => AGORA - a;
+  const logOf = aa => Math.log10(Math.max(aa,-OFFSET+.001)+OFFSET);
+  const FULL = { a: logOf(TOTAL), b: logOf(-2) }; // a=mais antigo(esquerda) b=mais recente/futuro leve margem
+  let view = { a: FULL.a, b: FULL.b };
+  const MINW = 0.012;
+
+  const cv=$('#tl'), ctx=cv.getContext('2d');
+  const mv=$('#mini'), mctx=mv.getContext('2d');
+  let W=0,H=0,MW=0,MH=0, DPR=Math.min(devicePixelRatio||1,2);
+  const M={l:16,r:16,t:14,b:34};
+  let ativos = new Set(ERAS.map(e=>e.id));
+  let hoverEv=null, selEv=null;
+
+  function corEra(id){return ERA_DE(id)?.cor||'#999'}
+
+  let COL={};
+  function refreshColors(){
+    COL={line:cssVar('--line'), line2:cssVar('--line2'), dim2:cssVar('--dim2'),
+      ink:cssVar('--ink'), bg:cssVar('--bg'), bg2:cssVar('--bg2')};
+  }
+  refreshColors();
+
+  function resize(){
+    const rect=cv.parentElement.getBoundingClientRect();
+    W=rect.width; H=420; MW=rect.width; MH=38;
+    cv.width=W*DPR; cv.height=H*DPR; cv.style.width=W+'px'; cv.style.height=H+'px';
+    mv.width=MW*DPR; mv.height=MH*DPR; mv.style.width=MW+'px'; mv.style.height=MH+'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0); mctx.setTransform(DPR,0,0,DPR,0,0);
+    draw();
+  }
+
+  const plotW = ()=> W - M.l - M.r;
+  const xOf = logVal => M.l + (view.a-logVal)/(view.a-view.b) * plotW();
+  const logAtX = x => view.a - (x-M.l)/plotW() * (view.a-view.b);
+  const midY = ()=> (H-M.t-M.b)/2 + M.t;
+
+  function clampView(){
+    let w = view.a-view.b;
+    if(w > FULL.a-FULL.b) w = FULL.a-FULL.b;
+    if(w < MINW) w = MINW;
+    if(view.a-view.b !== w){ const c=(view.a+view.b)/2; view.a=c+w/2; view.b=c-w/2; }
+    if(view.a > FULL.a){ view.b += FULL.a-view.a; view.a = FULL.a; }
+    if(view.b < FULL.b){ view.a += FULL.b-view.b; view.b = FULL.b; }
+  }
+
+  function fmtAnosAtras(aa){
+    if(aa < 3000){
+      const ano = Math.round(AGORA-aa);
+      return ano<0 ? `${nf(-ano)} a.C.` : ano===0? 'ano 1' : `${ano}`;
+    }
+    if(aa < 1e6) return `${nf(Math.round(aa/(aa<20000?1:100))* (aa<20000?1:100))} anos atrás`;
+    return `${(aa/1e6).toFixed(1).replace('.',',')} mi anos atrás`;
+  }
+
+  const CANDS = (()=>{
+    const out=[]; for(let k=-1;k<=6;k++) for(const m of [1,2,5]) out.push(m*Math.pow(10,k));
+    return out.filter(v=>v<=TOTAL+10);
+  })();
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const y0=M.t, y1=H-M.b, yc=midY();
+
+    if(window.TrilhaSonora){
+      const anoCentro = AGORA - (Math.pow(10,(view.a+view.b)/2) - OFFSET);
+      const eraCentro = ERAS.find(e=>anoCentro>=e.de && anoCentro<=e.ate);
+      if(eraCentro) TrilhaSonora.definirEra(eraCentro.id);
+    }
+
+    // bandas de era
+    ERAS.forEach(era=>{
+      const aaOld = anosAtras(era.de), aaNew = anosAtras(era.ate);
+      const x0 = xOf(logOf(aaOld)), x1 = xOf(logOf(Math.max(aaNew,-OFFSET+.001)));
+      const xa=Math.max(M.l,Math.min(x0,x1)), xb=Math.min(W-M.r,Math.max(x0,x1));
+      if(xb<M.l || xa>W-M.r) return;
+      ctx.fillStyle = era.cor + (ativos.has(era.id)?'14':'08');
+      ctx.fillRect(xa,y0,Math.max(1,xb-xa),y1-y0);
+    });
+
+    // eixo central
+    ctx.strokeStyle=COL.line; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(M.l,yc); ctx.lineTo(W-M.r,yc); ctx.stroke();
+
+    // grade e rótulos
+    ctx.font='10.5px JetBrains Mono, monospace'; ctx.fillStyle=COL.dim2;
+    let lastLX=-999;
+    CANDS.forEach(aa=>{
+      const lg=logOf(aa); if(lg<view.b-.05||lg>view.a+.05) return;
+      const x=xOf(lg); if(x<M.l||x>W-M.r) return;
+      if(x-lastLX < 58) return; lastLX=x;
+      ctx.strokeStyle=COL.line2; ctx.beginPath(); ctx.moveTo(x,y0); ctx.lineTo(x,y1); ctx.stroke();
+      ctx.fillStyle=COL.dim2; ctx.textAlign='center';
+      ctx.fillText(fmtAnosAtras(aa), x, y1+16);
+    });
+    // hoje
+    const xHoje=xOf(logOf(0));
+    if(xHoje>=M.l-2 && xHoje<=W-M.r+2){
+      ctx.strokeStyle=COL.ink; ctx.setLineDash([3,3]);
+      ctx.beginPath(); ctx.moveTo(xHoje,y0); ctx.lineTo(xHoje,y1); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle=COL.ink; ctx.textAlign='center'; ctx.font='700 10.5px JetBrains Mono, monospace';
+      ctx.fillText('HOJE', xHoje, y0-2);
+    }
+
+    // eventos
+    const visiveis = EVENTOS
+      .map(ev=>({ev, aa:anosAtras(ev.a)}))
+      .map(o=>({...o, x:xOf(logOf(o.aa))}))
+      .filter(o=>o.x>=M.l-20 && o.x<=W-M.r+20);
+
+    // desenha os pontos primeiro
+    visiveis.forEach(o=>{
+      const {ev,x}=o; const dim = !ativos.has(ev.e);
+      const isKey = ev.g && ev.g.includes('virada');
+      const r = isKey?5.5:3.6;
+      ctx.globalAlpha = dim?.16:1;
+      ctx.beginPath(); ctx.arc(x,yc,r,0,7);
+      ctx.fillStyle = (hoverEv===ev||selEv===ev) ? COL.ink : corEra(ev.e);
+      ctx.fill();
+      if(isKey || hoverEv===ev || selEv===ev){ ctx.lineWidth=1.4; ctx.strokeStyle=COL.bg; ctx.stroke(); }
+      ctx.globalAlpha=1;
+    });
+
+    // rótulos: prioridade para "virada", depois demais — sem sobreposição
+    const zoomFrac = 1-((view.a-view.b)-MINW)/((FULL.a-FULL.b)-MINW);
+    const placed = []; // intervalos [x0,x1] já ocupados
+    const overlaps = (x0,x1) => placed.some(iv => !(x1<iv[0]-4 || x0>iv[1]+4));
+
+    function tentarLabel(o, font, sizePx, above){
+      const {ev,x}=o;
+      let label = ev.t.replace(/<[^>]+>/g,'');
+      if(label.length>34) label=label.slice(0,32)+'…';
+      ctx.font = font;
+      const w = ctx.measureText(label).width;
+      const x0=x-w/2, x1=x+w/2;
+      if(overlaps(x0,x1)) return false;
+      placed.push([x0,x1]);
+      ctx.fillStyle=COL.ink; ctx.textAlign='center';
+      ctx.fillText(label, x, above? yc-14 : yc+16);
+      return true;
+    }
+
+    const ordenados = visiveis.filter(o=>ativos.has(o.ev.e)).sort((p,q)=>p.x-q.x);
+    // passo 1: eventos "virada" (sempre tentam, mas sem sobrepor)
+    ordenados.filter(o=>o.ev.g&&o.ev.g.includes('virada') || hoverEv===o.ev || selEv===o.ev)
+      .forEach(o=> tentarLabel(o, "600 12px Fraunces, serif", 12, true));
+    // passo 2: demais, só a partir de um certo nível de zoom
+    if(zoomFrac>0.28){
+      ordenados.filter(o=>!(o.ev.g&&o.ev.g.includes('virada')) && hoverEv!==o.ev && selEv!==o.ev)
+        .forEach(o=> tentarLabel(o, "500 10.5px Archivo, sans-serif", 10.5, false));
+    }
+
+    drawMini();
+  }
+
+  function drawMini(){
+    mctx.clearRect(0,0,MW,MH);
+    mctx.fillStyle=COL.bg2; mctx.fillRect(0,0,MW,MH);
+    ERAS.forEach(era=>{
+      const aaOld=anosAtras(era.de), aaNew=anosAtras(era.ate);
+      const x0=(FULL.a-logOf(aaOld))/(FULL.a-FULL.b)*MW;
+      const x1=(FULL.a-logOf(Math.max(aaNew,-OFFSET+.001)))/(FULL.a-FULL.b)*MW;
+      mctx.fillStyle=era.cor+'55'; mctx.fillRect(Math.min(x0,x1),0,Math.abs(x1-x0)||1,MH);
+    });
+    const vx0=(FULL.a-view.a)/(FULL.a-FULL.b)*MW, vx1=(FULL.a-view.b)/(FULL.a-FULL.b)*MW;
+    mctx.strokeStyle=COL.ink; mctx.lineWidth=1.6;
+    mctx.strokeRect(vx0+1,1,Math.max(2,vx1-vx0-2),MH-2);
+    mctx.fillStyle=COL.ink+'10'; mctx.fillRect(vx0,0,vx1-vx0,MH);
+  }
+
+  /* ---------- interação: pan + zoom ---------- */
+  let dragging=false, lastX=0, movedDuringDrag=false;
+  cv.addEventListener('mousedown', e=>{dragging=true; lastX=e.clientX; movedDuringDrag=false; cv.style.cursor='grabbing'});
+  addEventListener('mouseup', ()=>{dragging=false; cv.style.cursor='grab'});
+  addEventListener('mousemove', e=>{
+    const rect=cv.getBoundingClientRect(); const mx=e.clientX-rect.left, my=e.clientY-rect.top;
+    if(dragging){
+      const dx=e.clientX-lastX; lastX=e.clientX;
+      if(Math.abs(dx)>1) movedDuringDrag=true;
+      const dLog = dx/plotW()*(view.a-view.b);
+      view.a-=dLog; view.b-=dLog; clampView(); draw();
+      hideTip();
+    } else if(mx>=0&&mx<=W&&my>=0&&my<=H){
+      const yc=midY(); let found=null, bestD=14;
+      EVENTOS.forEach(ev=>{ if(!ativos.has(ev.e)) return;
+        const x=xOf(logOf(anosAtras(ev.a))); const d=Math.hypot(x-mx,yc-my);
+        if(d<bestD){bestD=d; found=ev;}
+      });
+      if(found!==hoverEv){ hoverEv=found; draw(); }
+      if(found){
+        showTip(e.clientX, e.clientY, `${found.r} · ${ERA_DE(found.e).nome}`,
+          `<b style="display:inline;font-family:Archivo;font-size:13px;letter-spacing:0;text-transform:none">${found.t.replace(/<[^>]+>/g,'')}</b>`);
+        cv.style.cursor='pointer';
+      } else { hideTip(); cv.style.cursor='grab'; }
+    }
+  });
+  cv.addEventListener('mouseleave', ()=>{hoverEv=null; hideTip(); draw()});
+  cv.addEventListener('click', e=>{
+    if(movedDuringDrag) return;
+    if(hoverEv) abrirDetalhe(hoverEv);
+  });
+  cv.addEventListener('wheel', e=>{
+    e.preventDefault();
+    const rect=cv.getBoundingClientRect(); const mx=e.clientX-rect.left;
+    const cLog=logAtX(mx); const factor = e.deltaY<0 ? 0.86 : 1/0.86;
+    view.a = cLog+(view.a-cLog)*factor; view.b = cLog+(view.b-cLog)*factor;
+    clampView(); draw();
+  }, {passive:false});
+
+  // touch
+  let touchLastX=0, pinchD0=0, pinchView0=null;
+  cv.addEventListener('touchstart', e=>{
+    if(e.touches.length===1){ touchLastX=e.touches[0].clientX; }
+    else if(e.touches.length===2){
+      pinchD0=Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
+      pinchView0={a:view.a,b:view.b};
+    }
+  }, {passive:true});
+  cv.addEventListener('touchmove', e=>{
+    if(e.touches.length===1){
+      const dx=e.touches[0].clientX-touchLastX; touchLastX=e.touches[0].clientX;
+      const dLog=dx/plotW()*(view.a-view.b); view.a-=dLog; view.b-=dLog; clampView(); draw();
+    } else if(e.touches.length===2 && pinchView0){
+      const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
+      const factor = pinchD0/Math.max(d,1);
+      const c=(pinchView0.a+pinchView0.b)/2;
+      view.a=c+(pinchView0.a-c)*factor; view.b=c+(pinchView0.b-c)*factor; clampView(); draw();
+    }
+    e.preventDefault();
+  }, {passive:false});
+
+  // minimapa
+  let miniDrag=false;
+  function miniJump(clientX){
+    const rect=mv.getBoundingClientRect(); const frac=(clientX-rect.left)/MW;
+    const lg = FULL.a - frac*(FULL.a-FULL.b);
+    const w = view.a-view.b; view.a=lg+w/2; view.b=lg-w/2; clampView(); draw();
+  }
+  mv.addEventListener('mousedown', e=>{miniDrag=true; miniJump(e.clientX)});
+  addEventListener('mouseup', ()=>miniDrag=false);
+  addEventListener('mousemove', e=>{if(miniDrag) miniJump(e.clientX)});
+
+  // botões
+  function zoomBtn(f){ const c=(view.a+view.b)/2, w=(view.a-view.b)*f;
+    view.a=c+w/2; view.b=c-w/2; clampView(); animarPara(view); }
+  $('#zin').onclick=()=>zoomBtn(0.6);
+  $('#zout').onclick=()=>zoomBtn(1/0.6);
+  $('#zreset').onclick=()=>animarPara({a:FULL.a,b:FULL.b});
+  $('#zhoje').onclick=()=>{const w=Math.min(view.a-view.b,3); animarPara({a:logOf(400)+w/2-1.5, b:logOf(-1)-w/2-1.5+3})};
+  $('#zdado').onclick=()=>{
+    const ev = EVENTOS[Math.floor(Math.random()*EVENTOS.length)];
+    const lg=logOf(anosAtras(ev.a)); const w=1.4;
+    animarPara({a:lg+w/2,b:lg-w/2});
+    setTimeout(()=>abrirDetalhe(ev), 380);
+  };
+
+  function animarPara(target){
+    const start={a:view.a,b:view.b}; const t0=performance.now(), dur=650;
+    function step(t){
+      const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3);
+      view.a=start.a+(target.a-start.a)*e; view.b=start.b+(target.b-start.b)*e;
+      draw(); if(p<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- chips de era ---------- */
+  $('#chips').innerHTML = ERAS.map(e=>
+    `<button class="era-chip on" data-e="${e.id}" style="--c:${e.cor}">${e.nome}</button>`).join('');
+  $$('.era-chip').forEach(b=>b.addEventListener('click',()=>{
+    const id=b.dataset.e;
+    if(ativos.has(id)){ativos.delete(id); b.classList.remove('on')}
+    else{ativos.add(id); b.classList.add('on')}
+    draw();
+  }));
+  $$('.era-chip').forEach(b=>b.addEventListener('dblclick',()=>{
+    const era=ERA_DE(b.dataset.e);
+    const a=logOf(anosAtras(era.de))+0.15, bb=logOf(Math.max(anosAtras(era.ate),-OFFSET+.001))-0.15;
+    animarPara({a,b:bb});
+  }));
+
+  /* ---------- painel de detalhe ---------- */
+  function abrirDetalhe(ev){
+    selEv=ev; draw();
+    const era=ERA_DE(ev.e);
+    $('#detail').style.setProperty('--c', era.cor);
+    $('#dbody').innerHTML = `
+      <div class="era-lab">${era.nome}${ev.g?ev.g.map(t=>`<span class="tag" data-t="${t}">${t==='br'?'Brasil':'Virada'}</span>`).join(''):''}</div>
+      <div class="dt">${ev.r}</div>
+      <h3>${ev.t}</h3>
+      <p>${ev.x||''}</p>
+      <div class="navbtns">
+        <button id="dprev" title="Anterior (←)">← anterior</button>
+        <button id="dnext" title="Próximo (→)">próximo →</button>
+      </div>
+      <div class="navbtns" style="margin-top:8px">
+        <button id="dshare" title="Copiar link deste evento">🔗 copiar link</button>
+      </div>`;
+    $('#detail').classList.add('open'); $('#scrim').classList.add('open');
+    montarMagnetico();
+    const idx = EVENTOS.indexOf(ev);
+    $('#dprev').onclick=()=>abrirDetalhe(EVENTOS[(idx-1+EVENTOS.length)%EVENTOS.length]);
+    $('#dnext').onclick=()=>abrirDetalhe(EVENTOS[(idx+1)%EVENTOS.length]);
+    $('#dshare').onclick=e=>{
+      const url = `${location.origin}${location.pathname}?ir=${encodeURIComponent(ev.t)}`;
+      navigator.clipboard?.writeText(url).then(()=>{
+        e.target.textContent='✓ link copiado'; e.target.classList.add('copiado');
+        setTimeout(()=>{e.target.textContent='🔗 copiar link'; e.target.classList.remove('copiado')},1800);
+      });
+    };
+  }
+  function fecharDetalhe(){ selEv=null; draw(); $('#detail').classList.remove('open'); $('#scrim').classList.remove('open'); }
+  $('#dclose').onclick=fecharDetalhe; $('#scrim').onclick=fecharDetalhe;
+  window.abrirDetalheGlobal = abrirDetalhe;
+
+  addEventListener('keydown', e=>{
+    if(!$('#detail').classList.contains('open')) return;
+    if(e.key==='Escape') fecharDetalhe();
+    if((e.key==='ArrowLeft'||e.key==='ArrowRight') && document.activeElement.tagName!=='INPUT'){
+      e.preventDefault();
+      const idx = EVENTOS.indexOf(selEv);
+      abrirDetalhe(EVENTOS[(idx + (e.key==='ArrowRight'?1:-1) + EVENTOS.length)%EVENTOS.length]);
+    }
+  });
+
+  addEventListener('resize', debounce(resize,80));
+  addEventListener('temamudou', ()=>{ refreshColors(); draw(); });
+  resize();
+
+  /* ---------- deep link (busca global / galeria da capa) ---------- */
+  const params=new URLSearchParams(location.search);
+  if(params.get('era')){
+    const era=ERA_DE(params.get('era'));
+    if(era){ const a=logOf(anosAtras(era.de))+0.1, bb=logOf(Math.max(anosAtras(era.ate),-OFFSET+.001))-0.1;
+      view={a,b:bb}; clampView(); }
+  }
+  if(params.get('ir')){
+    const alvo = EVENTOS.find(ev=>ev.t===params.get('ir'));
+    if(alvo){ const lg=logOf(anosAtras(alvo.a)); const w=1.4;
+      view={a:lg+w/2,b:lg-w/2}; clampView(); setTimeout(()=>abrirDetalhe(alvo),300); }
+  }
+  draw();
+})();
+
+/* ================= LISTA POR ERA (abaixo, com imagens) ================= */
+(function(){
+  const cont=$('#lista');
+  const TAGS={br:"Brasil",virada:"Virada"};
+  ERAS.forEach(era=>{
+    const sec=document.createElement('div'); sec.className='era-block rv'; sec.id='e-'+era.id;
+    sec.style.setProperty('--c',era.cor);
+    sec.innerHTML=`<div class="era-cover">
+      <div><span class="eyebrow">${era.periodo}</span><h2>${era.nome}</h2>
+        <p style="color:var(--dim);margin-top:10px">${era.sub}</p></div>
+      <img src="assets/img/${era.img}-min.jpg" alt="Ilustração de ${era.nome}" loading="lazy"></div>
+      <div class="evs"></div>`;
+    const box=sec.querySelector('.evs');
+    EVENTOS.filter(ev=>ev.e===era.id).forEach(ev=>{
+      const r=document.createElement('div'); r.className='ev-row';
+      if(ev.g&&ev.g.includes('virada')) r.dataset.key='1';
+      r.innerHTML=`<div class="ev-d">${ev.r}</div><div><div class="ev-t">${ev.t}${
+        ev.g?ev.g.map(t=>`<span class="tag" data-t="${t}">${TAGS[t]}</span>`).join(''):''}</div>
+        <div class="ev-x">${ev.x||''}</div></div>`;
+      r.addEventListener('click',()=>{
+        if(window.abrirDetalheGlobal) window.abrirDetalheGlobal(ev);
+        window.scrollTo({top:0,behavior:'smooth'});
+      });
+      box.appendChild(r);
+    });
+    cont.appendChild(sec);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelos 3D — 3,3 Milhões</title>
+<meta name="description" content="Seis cenas em 3D de verdade, uma por era, mostrando como se vivia — alguém no fogo, moendo grão, de guarda, içando vela. Arraste pra girar.">
+<script>(function(){try{var t=localStorage.getItem('tema');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark';}catch(e){}})();</script>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="3,3 Milhões">
+<meta name="theme-color" content="#171512">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="3,3 Milhões">
+<meta property="og:title" content="Modelos 3D — 3,3 Milhões">
+<meta property="og:description" content="Seis cenas em 3D de verdade, uma por era, mostrando como se vivia. Arraste pra girar, role pra aproximar.">
+<meta property="og:image" content="assets/img/capa.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+.toolbar{max-width:var(--maxw);margin:0 auto;padding:0 24px;display:flex;gap:8px;
+  align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.chip{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.07em;
+  text-transform:uppercase;padding:6px 11px;border:1px solid var(--c,var(--line));color:var(--c,var(--dim));
+  background:transparent;border-radius:20px;cursor:pointer;transition:.18s;opacity:.55}
+.chip.on{opacity:1;background:var(--c,var(--dim));color:#fff}
+.gbtn{font-family:'JetBrains Mono',monospace;font-size:10.5px;
+  letter-spacing:.07em;text-transform:uppercase;padding:7px 12px;border:1px solid var(--line);
+  background:var(--bg);border-radius:20px;cursor:pointer;color:var(--dim)}
+.gbtn:hover{border-color:var(--era);color:var(--era)}
+.gbtn.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+
+.model-stage{position:relative;max-width:var(--maxw);margin:0 auto;padding:0 24px}
+.model-box{position:relative;width:100%;aspect-ratio:16/10;border:1px solid var(--line);border-radius:12px;
+  overflow:hidden;background:radial-gradient(ellipse 80% 70% at 50% 40%, color-mix(in srgb, var(--c) 18%, #0a0a0a) 0%, #0a0a0a 75%)}
+#model-canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+#model-canvas:active{cursor:grabbing}
+.model-box::after{content:'';position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 90px 18px rgba(0,0,0,.55);border-radius:12px}
+.model-hud{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;
+  justify-content:space-between;padding:16px;z-index:1}
+.model-hud-top{display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.model-per{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;
+  text-transform:uppercase;color:rgba(255,255,255,.6)}
+.model-hud-btns{display:flex;gap:8px;pointer-events:auto}
+.model-hud-btns button{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.06em;
+  text-transform:uppercase;padding:6px 10px;border-radius:16px;border:1px solid rgba(255,255,255,.28);
+  background:rgba(0,0,0,.35);color:rgba(255,255,255,.75);cursor:pointer;transition:.18s}
+.model-hud-btns button:hover{border-color:#fff;color:#fff}
+.model-hud-btns button.on{background:rgba(255,255,255,.9);color:#111;border-color:#fff}
+.model-hint{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:rgba(255,255,255,.45);
+  text-align:center}
+.model-fallback{padding:60px 24px;text-align:center;color:rgba(255,255,255,.6);
+  font-family:'JetBrains Mono',monospace;font-size:13px}
+
+.model-info{max-width:var(--maxw);margin:22px auto 0;padding:0 24px;display:flex;gap:24px;
+  flex-wrap:wrap;align-items:flex-start}
+.model-info h2{font-family:'Fraunces',serif;font-size:clamp(24px,3.4vw,34px);font-weight:700;
+  letter-spacing:-.02em;color:var(--c)}
+.model-info p{max-width:62ch;color:var(--dim);font-size:14.5px;line-height:1.6;margin-top:8px}
+@media (max-width:700px){.model-hud-btns button span{display:none}}
+</style>
+</head>
+<body>
+<div id="nav-root"></div>
+
+<header class="dark-hero" id="hero" style="--c:var(--paleo)">
+  <div class="wrap">
+    <span class="eyebrow rv-big">Explore · 08</span>
+    <h1 class="rv-big d1">Seis cenas<em>de como se vivia</em></h1>
+    <p class="rv-big d2">Não são fotos — são cenas em 3D de verdade, renderizadas ao vivo no seu navegador, uma por era: alguém alimentando o fogo, moendo grão, carregando água, de guarda no portão, içando vela, em caminhada espacial. Arraste para girar a cena, role para aproximar.</p>
+  </div>
+  <div class="scrollcue"><span>role</span>
+    <svg width="14" height="20" viewBox="0 0 14 20" fill="none" aria-hidden="true">
+      <path d="M7 1v16M1 11l6 6 6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</header>
+
+<div class="toolbar rv" id="chips"></div>
+
+<section class="model-stage rv">
+  <div class="model-box" id="model-box">
+    <canvas id="model-canvas"></canvas>
+    <div class="model-hud">
+      <div class="model-hud-top">
+        <span class="model-per" id="model-per"></span>
+        <div class="model-hud-btns">
+          <button id="btn-auto" type="button" title="Girar sozinho">↻<span> auto-girar</span></button>
+          <button id="btn-reset-view" type="button" title="Resetar câmera">⟲<span> resetar</span></button>
+        </div>
+      </div>
+      <p class="model-hint">arraste para girar · role (ou pince) para aproximar</p>
+    </div>
+  </div>
+</section>
+
+<section class="model-info rv">
+  <div>
+    <h2 id="model-obj" style="--c:var(--paleo)"></h2>
+    <p id="model-desc"></p>
+  </div>
+</section>
+
+<section class="pad">
+  <div class="wrap narrow">
+    <div class="sec-head rv">
+      <span class="eyebrow">Método</span>
+      <h2>Modelos de verdade, sem arquivos externos</h2>
+      <p>Cada cena é construída na hora, peça por peça — dezenas de formas combinadas (extrusões, revoluções, blocos empilhados), com sombra real, luz de ambiente e texturas geradas em canvas. Não é uma foto, não é uma animação pré-gravada, e não veio de nenhum banco de modelos 3D: é uma reconstrução estilizada e propositalmente geométrica do tipo de objeto mais associado a cada era, renderizada com <a href="https://threejs.org" target="_blank" rel="noopener">Three.js</a> (biblioteca vendorizada localmente — funciona offline, sem CDN).</p>
+    </div>
+  </div>
+</section>
+
+<div id="footer-root"></div>
+
+<script src="assets/js/vendor/three.min.js"></script>
+<script src="assets/js/dados.js"></script>
+<script src="assets/js/trilha.js"></script>
+<script src="assets/js/common.js"></script>
+<script>
+montarNav('modelos3d.html');
+
+try{
+if(typeof THREE === 'undefined') throw new Error('THREE não carregou');
+(function(){
+  const box=$('#model-box'), canvas=$('#model-canvas'), hero=$('#hero');
+  const chipsEl=$('#chips'), perEl=$('#model-per'), objEl=$('#model-obj'), descEl=$('#model-desc');
+  const btnAuto=$('#btn-auto'), btnReset=$('#btn-reset-view');
+
+  const renderer=new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x0a0a0a);
+  scene.fog=new THREE.FogExp2(0x0a0a0a, 0.055);
+
+  const Y_GROUND=-0.42;
+  const camDist0=5.3;
+  const camera=new THREE.PerspectiveCamera(36,1,0.1,100);
+  camera.position.set(0.45,1.5,camDist0);
+  camera.lookAt(0,0.05,0);
+
+  const hemi=new THREE.HemisphereLight(0xbfd7ff,0x2b2118,0.5);
+  scene.add(hemi);
+  scene.add(new THREE.AmbientLight(0xffffff,0.3));
+  const key=new THREE.DirectionalLight(0xfff2df,0.75);
+  key.position.set(3.2,5.0,3.0);
+  key.castShadow=true;
+  key.shadow.mapSize.set(1024,1024);
+  Object.assign(key.shadow.camera,{left:-2.6,right:2.6,top:2.6,bottom:-2.6,near:1,far:12});
+  key.shadow.bias=-0.0025;
+  scene.add(key);
+  const fill=new THREE.DirectionalLight(0xbcd4ff,0.15);
+  fill.position.set(-2.6,1.4,-2.8); scene.add(fill);
+  const rim=new THREE.PointLight(0xffe0b0,0.22,10,2.2);
+  rim.position.set(-2.6,1.9,-2.3); scene.add(rim);
+
+  const pivot=new THREE.Group(); scene.add(pivot);
+
+  /* ---------- texturas procedurais (canvas, geradas na hora — sem arquivo externo) ---------- */
+  function texGrade(cor1,cor2,n=5){
+    const c=document.createElement('canvas'); c.width=c.height=128;
+    const ctx=c.getContext('2d');
+    ctx.fillStyle=cor1; ctx.fillRect(0,0,128,128);
+    ctx.strokeStyle=cor2; ctx.lineWidth=3;
+    for(let i=1;i<n;i++){
+      const p=i/n*128;
+      ctx.beginPath(); ctx.moveTo(p,0); ctx.lineTo(p,128); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0,p); ctx.lineTo(128,p); ctx.stroke();
+    }
+    return new THREE.CanvasTexture(c);
+  }
+  function texTerra(){
+    const c=document.createElement('canvas'); c.width=512; c.height=256;
+    const ctx=c.getContext('2d');
+    ctx.fillStyle='#1c4f7c'; ctx.fillRect(0,0,512,256);
+    function blob(x,y,r,cor){
+      ctx.fillStyle=cor; ctx.beginPath();
+      for(let a=0;a<=Math.PI*2+0.4;a+=0.4){
+        const rr=r*(0.7+Math.random()*0.6);
+        const px=x+Math.cos(a)*rr, py=y+Math.sin(a)*rr;
+        a===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+    blob(90,90,55,'#2f7a4f'); blob(180,150,40,'#2f7a4f'); blob(330,80,60,'#2f7a4f');
+    blob(400,180,35,'#2f7a4f'); blob(250,40,30,'#2f7a4f');
+    blob(60,30,25,'#dfe8ea'); blob(460,220,30,'#dfe8ea');
+    return new THREE.CanvasTexture(c);
+  }
+  function sombraContato(raio,opacidade){
+    const c=document.createElement('canvas'); c.width=c.height=256;
+    const ctx=c.getContext('2d');
+    const g=ctx.createRadialGradient(128,128,0,128,128,128);
+    g.addColorStop(0, `rgba(0,0,0,${opacidade})`);
+    g.addColorStop(0.7, `rgba(0,0,0,${opacidade*0.35})`);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle=g; ctx.fillRect(0,0,256,256);
+    const m=new THREE.Mesh(new THREE.CircleGeometry(raio,40),
+      new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));
+    m.rotation.x=-Math.PI/2; m.position.y=Y_GROUND+0.005;
+    return m;
+  }
+  function terreno(cor,raio=2.05,alt=0.26){
+    const g=new THREE.Group();
+    const geo=new THREE.CylinderGeometry(raio,raio*1.04,alt,28,1);
+    const pos=geo.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const y=pos.getY(i);
+      if(y>alt*0.3){
+        const x=pos.getX(i), z=pos.getZ(i);
+        pos.setY(i, y+(Math.sin(x*3.1)+Math.cos(z*2.7))*0.02);
+      }
+    }
+    geo.computeVertexNormals();
+    const mesh=new THREE.Mesh(geo, new THREE.MeshStandardMaterial({color:cor,flatShading:true,roughness:0.95}));
+    mesh.position.y=Y_GROUND-alt/2; mesh.receiveShadow=true;
+    g.add(mesh);
+    g.add(sombraContato(raio*0.6,0.4));
+    return g;
+  }
+
+  function olharPara(obj,x,z){
+    obj.rotation.y = Math.atan2(x-obj.position.x, z-obj.position.z);
+  }
+
+  /* ---------- figura humana estilizada (boneco sem rosto, tipo peça de brinquedo) ---------- */
+  function criarFigura(corPele,corRoupa){
+    const g=new THREE.Group();
+    const peleMat=new THREE.MeshStandardMaterial({color:corPele,flatShading:true,roughness:0.75});
+    const roupaMat=new THREE.MeshStandardMaterial({color:corRoupa,flatShading:true,roughness:0.9});
+    const pernaGeo=new THREE.CylinderGeometry(0.026,0.032,0.17,6);
+    const pernaE=new THREE.Mesh(pernaGeo,roupaMat); pernaE.position.set(-0.03,0.085,0); g.add(pernaE);
+    const pernaD=pernaE.clone(); pernaD.position.x=0.03; g.add(pernaD);
+    const tronco=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.045,0.16,8),roupaMat);
+    tronco.position.y=0.17+0.08; g.add(tronco);
+    const cabeca=new THREE.Mesh(new THREE.IcosahedronGeometry(0.046,0),peleMat);
+    cabeca.position.y=0.17+0.16+0.046; g.add(cabeca);
+    function braco(){
+      const piv=new THREE.Group();
+      const m=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.022,0.13,6),roupaMat);
+      m.position.y=-0.065; piv.add(m);
+      const mao=new THREE.Mesh(new THREE.SphereGeometry(0.021,6,6),peleMat);
+      mao.position.y=-0.13; piv.add(mao);
+      return piv;
+    }
+    const bracoE=braco(); bracoE.position.set(-0.068,0.17+0.145,0); g.add(bracoE);
+    const bracoD=braco(); bracoD.position.set(0.068,0.17+0.145,0); g.add(bracoD);
+    g.userData.bracoE=bracoE; g.userData.bracoD=bracoD;
+    g.traverse(o=>{ if(o.isMesh){ o.castShadow=true; } });
+    return g;
+  }
+  function segurar(pivotBraco,mesh,offset){
+    mesh.position.set(offset[0],-0.13+offset[1],offset[2]);
+    pivotBraco.add(mesh);
+  }
+
+  function criarPaleo(){
+    const g=new THREE.Group();
+    g.add(terreno(0x5b4636));
+    const folha=new THREE.Shape();
+    folha.moveTo(0,0.6); folha.quadraticCurveTo(0.2,0.48,0.15,0.05);
+    folha.quadraticCurveTo(0.1,-0.34,0,-0.6);
+    folha.quadraticCurveTo(-0.1,-0.34,-0.15,0.05);
+    folha.quadraticCurveTo(-0.2,0.48,0,0.6);
+    const biGeo=new THREE.ExtrudeGeometry(folha,{depth:0.085,bevelEnabled:true,bevelThickness:0.028,
+      bevelSize:0.022,bevelSegments:1,curveSegments:5});
+    biGeo.center();
+    const bp=biGeo.attributes.position;
+    for(let i=0;i<bp.count;i++){
+      const j=0.012;
+      bp.setXYZ(i,bp.getX(i)+(Math.random()-0.5)*j,bp.getY(i)+(Math.random()-0.5)*j,bp.getZ(i)+(Math.random()-0.5)*j);
+    }
+    biGeo.computeVertexNormals();
+    const biface=new THREE.Mesh(biGeo,new THREE.MeshStandardMaterial({color:0x8f7c5f,flatShading:true,roughness:0.7}));
+    biface.rotation.x=Math.PI*0.42; biface.rotation.z=0.45;
+    biface.position.set(0.12,-0.23,0.05); biface.castShadow=true; g.add(biface);
+
+    const raspador=new THREE.Mesh(biGeo.clone(),
+      new THREE.MeshStandardMaterial({color:0x746152,flatShading:true,roughness:0.75}));
+    raspador.scale.set(0.55,0.5,0.55);
+    raspador.rotation.x=Math.PI*0.46; raspador.rotation.z=-0.6;
+    raspador.position.set(-0.42,-0.28,-0.18); raspador.castShadow=true; g.add(raspador);
+
+    const pedras=6;
+    for(let i=0;i<pedras;i++){
+      const ang=(i/pedras)*Math.PI*2;
+      const p=new THREE.Mesh(new THREE.DodecahedronGeometry(0.06,0),
+        new THREE.MeshStandardMaterial({color:0x6b6258,flatShading:true,roughness:0.95}));
+      p.position.set(0.85+Math.cos(ang)*0.26,Y_GROUND+0.06,-0.55+Math.sin(ang)*0.26);
+      p.castShadow=true; g.add(p);
+    }
+    const brasa=new THREE.Mesh(new THREE.OctahedronGeometry(0.085,0),
+      new THREE.MeshStandardMaterial({color:0xff6a2b,emissive:0xff4400,emissiveIntensity:1.2,flatShading:true}));
+    brasa.position.set(0.85,Y_GROUND+0.1,-0.55); g.add(brasa);
+    const brasaLuz=new THREE.PointLight(0xff6a2b,0.85,1.7);
+    brasaLuz.position.set(0.85,Y_GROUND+0.2,-0.55); g.add(brasaLuz);
+
+    for(let i=0;i<7;i++){
+      const r=new THREE.Mesh(new THREE.TetrahedronGeometry(0.045+Math.random()*0.03,0),
+        new THREE.MeshStandardMaterial({color:0x9a8b74,flatShading:true}));
+      const ang=Math.random()*Math.PI*2, rad=0.5+Math.random()*0.9;
+      r.position.set(Math.cos(ang)*rad,Y_GROUND+0.02,Math.sin(ang)*rad);
+      r.castShadow=true; g.add(r);
+    }
+
+    const pessoa=criarFigura(0xa9764f,0x6b4a34);
+    pessoa.position.set(1.25,Y_GROUND,-0.85);
+    olharPara(pessoa,0.85,-0.55);
+    pessoa.userData.bracoD.rotation.x=-1.5;
+    const graveto=new THREE.Mesh(new THREE.CylinderGeometry(0.008,0.012,0.22,5),
+      new THREE.MeshStandardMaterial({color:0x4a3420,flatShading:true}));
+    segurar(pessoa.userData.bracoD,graveto,[0,-0.09,0.03]);
+    graveto.rotation.z=0.3;
+    g.add(pessoa); g.userData.figura=pessoa;
+    return g;
+  }
+
+  function criarNeo(){
+    const g=new THREE.Group();
+    g.add(terreno(0x3f6b3a));
+    const logMat=new THREE.MeshStandardMaterial({color:0xC9A25A,flatShading:true,roughness:0.9});
+    const nLogs=14;
+    for(let i=0;i<nLogs;i++){
+      if(i===0||i===1) continue;
+      const ang=(i/nLogs)*Math.PI*2;
+      const log=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.06,0.58,6), logMat);
+      log.position.set(Math.cos(ang)*0.6,Y_GROUND+0.29,Math.sin(ang)*0.6);
+      log.castShadow=true; log.receiveShadow=true; g.add(log);
+    }
+    const porta=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.4,0.22),
+      new THREE.MeshStandardMaterial({color:0x2a1e12,flatShading:true}));
+    porta.position.set(0.6,Y_GROUND+0.2,0); g.add(porta);
+    const roofMat=new THREE.MeshStandardMaterial({color:0x8a6a3a,flatShading:true,roughness:1});
+    let yTelhado=Y_GROUND+0.58;
+    [[0.72,0.3],[0.52,0.26],[0.32,0.24]].forEach(([r,h])=>{
+      const c=new THREE.Mesh(new THREE.ConeGeometry(r,h,9), roofMat);
+      c.position.y=yTelhado+h/2; c.castShadow=true; g.add(c);
+      yTelhado+=h;
+    });
+    const potGeo=new THREE.LatheGeometry([
+      new THREE.Vector2(0,0),new THREE.Vector2(0.09,0),new THREE.Vector2(0.11,0.05),
+      new THREE.Vector2(0.08,0.14),new THREE.Vector2(0.1,0.19),new THREE.Vector2(0.07,0.22),
+      new THREE.Vector2(0,0.22)
+    ],10);
+    const pot=new THREE.Mesh(potGeo,new THREE.MeshStandardMaterial({color:0xB5673A,flatShading:true,roughness:0.8}));
+    pot.position.set(0.82,Y_GROUND,0.32); pot.castShadow=true; g.add(pot);
+    const stalkMat=new THREE.MeshStandardMaterial({color:0xC8A93E,flatShading:true});
+    for(let i=0;i<16;i++){
+      const ang=Math.random()*Math.PI*2, rad=1.15+Math.random()*0.85;
+      const stalk=new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.02,0.5,5), stalkMat);
+      stalk.position.set(Math.cos(ang)*rad,Y_GROUND+0.07,Math.sin(ang)*rad);
+      stalk.rotation.z=(Math.random()-0.5)*0.3; stalk.castShadow=true; g.add(stalk);
+      const head=new THREE.Mesh(new THREE.ConeGeometry(0.045,0.15,5), stalkMat);
+      head.position.set(stalk.position.x,Y_GROUND+0.31,stalk.position.z); g.add(head);
+    }
+
+    const moendaBase=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.13,0.05,10),
+      new THREE.MeshStandardMaterial({color:0x8a8378,flatShading:true,roughness:0.95}));
+    moendaBase.position.set(0.78,Y_GROUND+0.025,-0.35); moendaBase.castShadow=true; g.add(moendaBase);
+    const mao=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.065,0.045,9),
+      new THREE.MeshStandardMaterial({color:0x9a9388,flatShading:true,roughness:0.95}));
+    mao.position.set(0.78,Y_GROUND+0.075,-0.35); mao.castShadow=true; g.add(mao); g.userData.moenda=mao;
+
+    const pessoa=criarFigura(0xc79a72,0xB5673A);
+    pessoa.position.set(0.78,Y_GROUND,-0.6);
+    olharPara(pessoa,0.78,-0.35);
+    pessoa.userData.bracoE.rotation.x=-1.2; pessoa.userData.bracoD.rotation.x=-1.2;
+    g.add(pessoa); g.userData.figura=pessoa;
+    return g;
+  }
+
+  function criarAntiga(){
+    const g=new THREE.Group();
+    g.add(terreno(0xC2A567));
+    const stoneMat=new THREE.MeshStandardMaterial({color:0xD8C08A,flatShading:true,roughness:0.82});
+    const steps=5, h=0.19;
+    for(let i=0;i<steps;i++){
+      const size=0.42+(steps-i)*0.26;
+      const b=new THREE.Mesh(new THREE.BoxGeometry(size,h,size), stoneMat);
+      b.position.y=Y_GROUND+h/2+i*h;
+      b.castShadow=true; b.receiveShadow=true; g.add(b);
+    }
+    const obeMat=new THREE.MeshStandardMaterial({color:0xEDE1C4,flatShading:true});
+    [[-1.5,0],[1.5,0]].forEach(([x,z])=>{
+      const obe=new THREE.Mesh(new THREE.CylinderGeometry(0.01,0.07,0.9,4), obeMat);
+      obe.position.set(x,Y_GROUND+0.45,z); obe.castShadow=true; g.add(obe);
+      const tip=new THREE.Mesh(new THREE.ConeGeometry(0.075,0.14,4), obeMat);
+      tip.position.set(x,Y_GROUND+0.97,z); g.add(tip);
+    });
+    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.05,0.75,6),
+      new THREE.MeshStandardMaterial({color:0x7a5a35,flatShading:true}));
+    trunk.position.set(1.5,Y_GROUND+0.375,-1.05); trunk.rotation.z=0.12; trunk.castShadow=true; g.add(trunk);
+    const frondMat=new THREE.MeshStandardMaterial({color:0x4c7a3a,flatShading:true});
+    for(let i=0;i<6;i++){
+      const fr=new THREE.Mesh(new THREE.ConeGeometry(0.06,0.5,4), frondMat);
+      fr.position.set(1.56,Y_GROUND+0.76,-1.05);
+      fr.rotation.z=Math.PI/2.2; fr.rotation.y=(i/6)*Math.PI*2;
+      fr.castShadow=true; g.add(fr);
+    }
+
+    const pessoa=criarFigura(0x8a5a3a,0xE8DCC0);
+    pessoa.position.set(-1.0,Y_GROUND,0.9);
+    olharPara(pessoa,0,0);
+    pessoa.userData.bracoD.rotation.x=-2.6; pessoa.userData.bracoD.rotation.z=-0.3;
+    const jarro=new THREE.Mesh(new THREE.LatheGeometry([
+      new THREE.Vector2(0,0),new THREE.Vector2(0.045,0),new THREE.Vector2(0.055,0.06),
+      new THREE.Vector2(0.03,0.11),new THREE.Vector2(0.035,0.13),new THREE.Vector2(0,0.13)
+    ],8), new THREE.MeshStandardMaterial({color:0xB5673A,flatShading:true,roughness:0.8}));
+    segurar(pessoa.userData.bracoD,jarro,[0,0.02,0]);
+    g.add(pessoa); g.userData.figura=pessoa;
+    return g;
+  }
+
+  function criarMedia(){
+    const g=new THREE.Group();
+    g.add(terreno(0x3a5a3f));
+    const stoneMat=new THREE.MeshStandardMaterial({color:0x8a8f97,flatShading:true,roughness:0.9});
+    const stoneMat2=new THREE.MeshStandardMaterial({color:0x767b83,flatShading:true,roughness:0.92});
+    const cursos=5, curH=0.22, rBase=0.56;
+    for(let i=0;i<cursos;i++){
+      const c=new THREE.Mesh(new THREE.CylinderGeometry(rBase,rBase+0.02,curH,10), i%2===0?stoneMat:stoneMat2);
+      c.position.y=Y_GROUND+curH/2+i*curH;
+      c.castShadow=true; c.receiveShadow=true; g.add(c);
+    }
+    const topoTorre=Y_GROUND+cursos*curH;
+    const cren=new THREE.MeshStandardMaterial({color:0x767b83,flatShading:true});
+    const nCren=10;
+    for(let i=0;i<nCren;i++){
+      if(i%2===0) continue;
+      const ang=(i/nCren)*Math.PI*2;
+      const c=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.16,0.13), cren);
+      c.position.set(Math.cos(ang)*rBase,topoTorre+0.08,Math.sin(ang)*rBase);
+      c.castShadow=true; g.add(c);
+    }
+    const roof=new THREE.Mesh(new THREE.ConeGeometry(0.46,0.55,10),
+      new THREE.MeshStandardMaterial({color:0x5a3a3a,flatShading:true}));
+    roof.position.y=topoTorre+0.3; roof.castShadow=true; g.add(roof);
+    const mastro=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.3,5),
+      new THREE.MeshStandardMaterial({color:0x2a2a2a}));
+    mastro.position.y=topoTorre+0.7; g.add(mastro);
+    const bandeira=new THREE.Mesh(new THREE.PlaneGeometry(0.16,0.1),
+      new THREE.MeshStandardMaterial({color:0xB23A22,flatShading:true,side:THREE.DoubleSide}));
+    bandeira.position.set(0.08,topoTorre+0.8,0); g.add(bandeira);
+    const porta=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.34,0.05),
+      new THREE.MeshStandardMaterial({color:0x1c140e}));
+    porta.position.set(0,Y_GROUND+0.17,rBase-0.02); g.add(porta);
+    const torreao=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.28,0.75,8), stoneMat2);
+    torreao.position.set(0.82,Y_GROUND+0.375,0.52); torreao.castShadow=true; torreao.receiveShadow=true; g.add(torreao);
+    const roof2=new THREE.Mesh(new THREE.ConeGeometry(0.32,0.4,8),
+      new THREE.MeshStandardMaterial({color:0x5a3a3a,flatShading:true}));
+    roof2.position.set(0.82,Y_GROUND+0.75+0.2,0.52); roof2.castShadow=true; g.add(roof2);
+
+    const pessoa=criarFigura(0xa9764f,0x2B4FA8);
+    pessoa.position.set(0.32,Y_GROUND,rBase+0.2);
+    olharPara(pessoa,0,10);
+    pessoa.userData.bracoD.rotation.x=-0.3; pessoa.userData.bracoD.rotation.z=0.15;
+    const lanca=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.014,0.55,5),
+      new THREE.MeshStandardMaterial({color:0x4a3420,flatShading:true}));
+    lanca.castShadow=true;
+    segurar(pessoa.userData.bracoD,lanca,[0.02,0.14,0]);
+    const ponta=new THREE.Mesh(new THREE.ConeGeometry(0.025,0.09,4),
+      new THREE.MeshStandardMaterial({color:0xaaaaaa,flatShading:true,metalness:0.5,roughness:0.4}));
+    ponta.position.y=0.32; lanca.add(ponta);
+    g.add(pessoa); g.userData.figura=pessoa;
+    return g;
+  }
+
+  function criarModerna(){
+    const g=new THREE.Group();
+    const seaGeo=new THREE.PlaneGeometry(4.4,4.4,26,26);
+    const sea=new THREE.Mesh(seaGeo,new THREE.MeshStandardMaterial({color:0x1c3a5c,flatShading:true,
+      roughness:0.35,metalness:0.2}));
+    sea.rotation.x=-Math.PI/2; sea.position.y=Y_GROUND-0.13; sea.receiveShadow=true;
+    g.add(sea); g.userData.sea=sea;
+
+    const hullMat=new THREE.MeshStandardMaterial({color:0x6b4a30,flatShading:true,roughness:0.85});
+    const meio=new THREE.Mesh(new THREE.BoxGeometry(0.85,0.28,0.34), hullMat);
+    meio.position.set(0,Y_GROUND+0.14,0); meio.castShadow=true; g.add(meio);
+    const proa=new THREE.Mesh(new THREE.ConeGeometry(0.24,0.55,4), hullMat);
+    proa.rotation.z=-Math.PI/2; proa.scale.set(1,1,0.62);
+    proa.position.set(0.68,Y_GROUND+0.14,0); proa.castShadow=true; g.add(proa);
+    const popa=new THREE.Mesh(new THREE.ConeGeometry(0.22,0.4,4), hullMat);
+    popa.rotation.z=Math.PI/2; popa.scale.set(1,1,0.62);
+    popa.position.set(-0.5,Y_GROUND+0.16,0); popa.castShadow=true; g.add(popa);
+    const conves=new THREE.Mesh(new THREE.BoxGeometry(0.95,0.04,0.3),
+      new THREE.MeshStandardMaterial({color:0x8a6540,flatShading:true,roughness:0.8}));
+    conves.position.set(0.05,Y_GROUND+0.3,0); g.add(conves);
+
+    const mastMat=new THREE.MeshStandardMaterial({color:0x4a3420,flatShading:true});
+    const sailMat=new THREE.MeshStandardMaterial({color:0xEDE6D6,flatShading:true,side:THREE.DoubleSide,roughness:0.6});
+    [[-0.15,0.95,0.5],[0.35,0.7,0.36]].forEach(([x,mh,sh])=>{
+      const mast=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.028,mh,6), mastMat);
+      mast.position.set(x,Y_GROUND+0.32+mh/2,0); mast.castShadow=true; g.add(mast);
+      const sail=new THREE.Mesh(new THREE.PlaneGeometry(0.34,sh), sailMat);
+      sail.position.set(x,Y_GROUND+0.32+mh*0.55,0.03); sail.rotation.y=0.14; g.add(sail);
+    });
+    const flag=new THREE.Mesh(new THREE.ConeGeometry(0.045,0.12,4),
+      new THREE.MeshStandardMaterial({color:0xB23A22,flatShading:true}));
+    flag.rotation.z=Math.PI/2; flag.position.set(-0.15,Y_GROUND+1.1,0); g.add(flag);
+
+    const pessoa=criarFigura(0xc79a72,0xEDE6D6);
+    pessoa.position.set(0.15,Y_GROUND+0.32,0.12);
+    olharPara(pessoa,0.35,-0.4);
+    pessoa.userData.bracoE.rotation.x=-2.3; pessoa.userData.bracoD.rotation.x=-1.9;
+    const cordaGeo=new THREE.CylinderGeometry(0.008,0.008,0.42,5);
+    const corda=new THREE.Mesh(cordaGeo,new THREE.MeshStandardMaterial({color:0xC8A93E,flatShading:true}));
+    corda.position.set(0.15,Y_GROUND+0.62,0.02);
+    corda.rotation.z=0.5; g.add(corda);
+    g.add(pessoa); g.userData.figura=pessoa;
+    return g;
+  }
+
+  function criarContemp(){
+    const g=new THREE.Group();
+    const earth=new THREE.Mesh(new THREE.SphereGeometry(1.15,28,20),
+      new THREE.MeshStandardMaterial({map:texTerra(),roughness:0.75,metalness:0.05}));
+    earth.position.y=-1.55; earth.receiveShadow=true; g.add(earth);
+    const atmos=new THREE.Mesh(new THREE.SphereGeometry(1.19,28,20),
+      new THREE.MeshBasicMaterial({color:0x4fa8ff,transparent:true,opacity:0.12}));
+    atmos.position.copy(earth.position); g.add(atmos);
+
+    const bodyMat=new THREE.MeshStandardMaterial({color:0xcfd3d8,flatShading:true,metalness:0.55,roughness:0.35});
+    const body=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.3,0.3), bodyMat);
+    body.castShadow=true; g.add(body);
+    const trimMat=new THREE.MeshStandardMaterial({color:0xffb238,flatShading:true,metalness:0.4,roughness:0.4});
+    [0.21,-0.21].forEach(x=>{
+      const t=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.32,0.32), trimMat);
+      t.position.x=x; g.add(t);
+    });
+    const panelMat=new THREE.MeshStandardMaterial({map:texGrade('#12203a','#2c4d7a',5),flatShading:true,
+      metalness:0.3,roughness:0.5,emissive:0x0b1c33,emissiveIntensity:0.35});
+    const p1=new THREE.Mesh(new THREE.BoxGeometry(0.85,0.02,0.3), panelMat);
+    p1.position.x=0.68; p1.castShadow=true; g.add(p1);
+    const p2=p1.clone(); p2.position.x=-0.68; g.add(p2);
+    const ant=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.42,6),
+      new THREE.MeshStandardMaterial({color:0xaaaaaa}));
+    ant.position.set(0,0.36,0); g.add(ant);
+    const dishArm=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.22,5),
+      new THREE.MeshStandardMaterial({color:0xaaaaaa}));
+    dishArm.rotation.z=Math.PI/2; dishArm.position.set(0.3,0.06,0); g.add(dishArm);
+    const dish=new THREE.Mesh(new THREE.ConeGeometry(0.13,0.09,14,1,true),
+      new THREE.MeshStandardMaterial({color:0xe8e8e8,flatShading:true,side:THREE.DoubleSide}));
+    dish.position.set(0.42,0.06,0); dish.rotation.z=Math.PI/2; g.add(dish);
+    const luz=new THREE.Mesh(new THREE.SphereGeometry(0.02,6,6),
+      new THREE.MeshStandardMaterial({color:0xff3333,emissive:0xff0000,emissiveIntensity:1.5}));
+    luz.position.set(0,0.16,0.16); g.add(luz);
+    g.userData.luzPiscante=luz;
+
+    const astro=criarFigura(0xe8e8e8,0xf2f2f2);
+    astro.scale.setScalar(1.15);
+    astro.position.set(-0.7,0.05,0.35);
+    astro.rotation.y=0.6; astro.rotation.z=0.15;
+    const capacete=new THREE.Mesh(new THREE.SphereGeometry(0.065,10,8),
+      new THREE.MeshStandardMaterial({color:0xbfe0ff,transparent:true,opacity:0.55,metalness:0.2,roughness:0.15}));
+    capacete.position.y=0.17+0.16+0.046; astro.add(capacete);
+    astro.userData.bracoE.rotation.x=-1.6; astro.userData.bracoD.rotation.x=-0.8;
+    const mochila=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.11,0.05),
+      new THREE.MeshStandardMaterial({color:0xd8d8d8,flatShading:true,roughness:0.6}));
+    mochila.position.set(0,0.17+0.08,-0.045); astro.add(mochila);
+    g.add(astro);
+    const cabo=new THREE.Mesh(new THREE.TorusGeometry(0.32,0.005,5,16,Math.PI*1.1),
+      new THREE.MeshStandardMaterial({color:0xcccccc}));
+    cabo.position.set(-0.35,0.1,0.18); cabo.rotation.set(0.3,0.8,0.4); g.add(cabo);
+    return g;
+  }
+
+  const MODELOS={
+    paleo:  {criar:criarPaleo,  obj:"Acampamento, ao anoitecer", desc:"Alguém alimenta o fogo com mais um graveto enquanto o biface de pedra lascada — a primeira ferramenta feita segundo um projeto mental, não por acaso — descansa ao lado das lascas do trabalho do dia."},
+    neo:    {criar:criarNeo,    obj:"Moendo grão, ao lado da cabana", desc:"Antes do pão, horas moendo trigo entre duas pedras. A primeira arquitetura permanente ao fundo, e a primeira comida que não foi encontrada — foi produzida."},
+    antiga: {criar:criarAntiga, obj:"Levando água até o templo", desc:"Um jarro no ombro, subindo os degraus de uma arquitetura monumental construída para provar o poder de um Estado que já escreve leis e cobra impostos."},
+    media:  {criar:criarMedia,  obj:"Guarda no portão do castelo", desc:"Lança em punho, vigiando os mesmos muros de pedra que — em tempos de paz — abrigam algumas das primeiras universidades da Europa."},
+    moderna:{criar:criarModerna,obj:"Puxando a corda, no convés", desc:"Um marinheiro içando vela no casco que uniu o planeta pela primeira vez — pela navegação, pela conquista e pelo tráfico atlântico de pessoas."},
+    contemp:{criar:criarContemp,obj:"Caminhada espacial", desc:"Um astronauta preso por um cabo, ao lado do primeiro objeto humano a ver o planeta inteiro de fora — construído pela mesma tecnologia capaz de destruí-lo em minutos."}
+  };
+  const grupos={};
+  ERAS.forEach(e=>{ const g=MODELOS[e.id].criar(); g.visible=false; pivot.add(g); grupos[e.id]=g; });
+
+  let ativo=null, autoRotate=true, dragging=false, lastX=0, lastY=0;
+
+  function selecionar(id){
+    if(ativo===id) return;
+    ativo=id;
+    if(window.TrilhaSonora) TrilhaSonora.definirEra(id);
+    Object.keys(grupos).forEach(k=>grupos[k].visible=(k===id));
+    const e=ERA_DE(id);
+    hero.style.setProperty('--c', e.cor);
+    objEl.style.setProperty('--c', e.cor);
+    $$('.chip', chipsEl).forEach(c=>c.classList.toggle('on', c.dataset.era===id));
+    perEl.textContent=e.nome+' · '+e.periodo;
+    objEl.textContent=MODELOS[id].obj;
+    descEl.textContent=MODELOS[id].desc;
+    pivot.rotation.set(0.1,0,0);
+  }
+
+  chipsEl.innerHTML=ERAS.map(e=>`<button class="chip" type="button" data-era="${e.id}" style="--c:${e.cor}">${e.nome}</button>`).join('');
+  $$('.chip', chipsEl).forEach(c=>c.addEventListener('click', ()=>selecionar(c.dataset.era)));
+  const eraUrl = new URLSearchParams(location.search).get('era');
+  selecionar(ERA_DE(eraUrl) ? eraUrl : ERAS[0].id);
+
+  function resize(){
+    const w=box.clientWidth, h=box.clientHeight;
+    if(!w||!h) return;
+    renderer.setSize(w,h,false);
+    camera.aspect=w/h; camera.updateProjectionMatrix();
+  }
+
+  canvas.addEventListener('pointerdown', e=>{
+    dragging=true; lastX=e.clientX; lastY=e.clientY;
+    try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  canvas.addEventListener('pointermove', e=>{
+    if(!dragging) return;
+    const dx=e.clientX-lastX, dy=e.clientY-lastY;
+    lastX=e.clientX; lastY=e.clientY;
+    pivot.rotation.y += dx*0.008;
+    pivot.rotation.x = Math.max(-0.5, Math.min(0.5, pivot.rotation.x + dy*0.006));
+  });
+  addEventListener('pointerup', ()=>{ dragging=false; });
+  canvas.addEventListener('wheel', e=>{
+    e.preventDefault();
+    camera.position.z = Math.max(3.2, Math.min(8, camera.position.z + e.deltaY*0.0035));
+  }, {passive:false});
+
+  btnAuto.classList.add('on');
+  btnAuto.addEventListener('click', ()=>{
+    autoRotate=!autoRotate;
+    btnAuto.classList.toggle('on', autoRotate);
+  });
+  btnReset.addEventListener('click', ()=>{
+    pivot.rotation.set(0.1,0,0);
+    camera.position.z=camDist0;
+  });
+
+  addEventListener('resize', debounce(resize,80));
+  resize();
+
+  function animarMar(mesh,t){
+    const pos=mesh.geometry.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const x=pos.getX(i), y=pos.getY(i);
+      pos.setZ(i, Math.sin(x*2.2+t)*0.02+Math.cos(y*2.6+t*1.3)*0.015);
+    }
+    pos.needsUpdate=true;
+    mesh.geometry.computeVertexNormals();
+  }
+
+  function loop(){
+    requestAnimationFrame(loop);
+    const t=performance.now()*0.001;
+    if(autoRotate && !dragging) pivot.rotation.y += 0.0032;
+    if(ativo==='moderna' && grupos.moderna.userData.sea) animarMar(grupos.moderna.userData.sea, t);
+    if(ativo==='contemp' && grupos.contemp.userData.luzPiscante){
+      grupos.contemp.userData.luzPiscante.material.emissiveIntensity = 0.9+Math.sin(t*4)*0.7;
+    }
+    const grupoAtivo=grupos[ativo];
+    if(grupoAtivo && grupoAtivo.userData.figura){
+      const f=grupoAtivo.userData.figura;
+      if(ativo==='neo'){
+        f.userData.bracoE.rotation.x=-1.2+Math.sin(t*2.4)*0.18;
+        f.userData.bracoD.rotation.x=-1.2+Math.sin(t*2.4)*0.18;
+        if(grupoAtivo.userData.moenda) grupoAtivo.userData.moenda.rotation.y=Math.sin(t*2.4)*0.5;
+      } else if(ativo==='paleo'){
+        f.userData.bracoD.rotation.x=-1.5+Math.sin(t*1.6)*0.12;
+      } else if(ativo==='moderna'){
+        f.userData.bracoE.rotation.x=-2.3+Math.sin(t*2)*0.15;
+        f.userData.bracoD.rotation.x=-1.9+Math.sin(t*2+0.4)*0.15;
+      }
+    }
+    renderer.render(scene, camera);
+  }
+  loop();
+})();
+}catch(erro){
+  console.error('Erro nos modelos 3D:', erro);
+  const box=$('#model-box');
+  if(box) box.innerHTML = '<p class="model-fallback">Não foi possível carregar os modelos 3D — seu navegador ou dispositivo pode não suportar WebGL. As outras páginas do site continuam funcionando normalmente.</p>';
+}
+</script>
+</body>
+</html>

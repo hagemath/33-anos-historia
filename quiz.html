@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz — 3,3 Milhões</title>
+<meta name="description" content="Dez perguntas para testar — e provavelmente falhar — sua intuição sobre distância no tempo.">
+<script>(function(){try{var t=localStorage.getItem('tema');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark';}catch(e){}})();</script>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="3,3 Milhões">
+<meta name="theme-color" content="#171512">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="3,3 Milhões">
+<meta property="og:title" content="Quiz — 3,3 Milhões">
+<meta property="og:description" content="Dez perguntas para testar — e provavelmente falhar — sua intuição sobre distância no tempo.">
+<meta property="og:image" content="assets/img/capa.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+.quiz{background:var(--panel);border:1px solid var(--line);padding:28px 26px;border-radius:12px;max-width:640px;margin:0 auto}
+.q-count{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--dim)}
+.q-score{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);float:right}
+.q-txt{font-family:'Fraunces',serif;font-size:clamp(21px,3.8vw,28px);font-weight:600;
+  margin:14px 0 22px;line-height:1.15}
+.q-opts{display:grid;gap:10px}
+.q-opt{text-align:left;padding:16px 18px;background:var(--bg);border:1px solid var(--line);
+  color:var(--ink);font-family:'Archivo',sans-serif;font-size:16px;cursor:pointer;
+  transition:.2s;border-radius:8px}
+.q-opt:hover:not(:disabled){border-color:var(--era);transform:translateX(4px)}
+.q-opt:disabled{cursor:default}
+.q-opt.right{border-color:var(--neo);background:rgba(44,122,85,.08)}
+.q-opt.wrong{border-color:var(--antiga);background:rgba(178,58,34,.08);opacity:.75}
+.q-exp{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:15px;
+  color:var(--dim);display:none}
+.q-exp.show{display:block;animation:fade .4s}
+@keyframes fade{from{opacity:0;transform:translateY(-6px)}to{opacity:1}}
+.q-next{margin-top:18px;padding:12px 22px;background:var(--era);border:0;color:#fff;
+  font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  font-weight:700;cursor:pointer;border-radius:6px;display:none}
+.q-next.show{display:inline-block}
+.q-share{margin-top:18px;padding:12px 22px;background:none;border:1px solid var(--line);color:var(--dim);
+  font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  cursor:pointer;border-radius:6px;transition:.2s}
+.q-share:hover{border-color:var(--era);color:var(--era)}
+.q-share.copiado{border-color:var(--neo);color:var(--neo)}
+.progress-dots{display:flex;gap:5px;justify-content:center;margin-bottom:22px}
+.progress-dots i{width:7px;height:7px;border-radius:50%;background:var(--line);display:block}
+.progress-dots i.done{background:var(--era)}
+
+.tabs{display:flex;gap:8px;justify-content:center;margin-bottom:26px;flex-wrap:wrap}
+.tab-btn{padding:10px 20px;border:1px solid var(--line);background:var(--bg);border-radius:22px;
+  font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--dim);cursor:pointer;transition:.2s}
+.tab-btn:hover{border-color:var(--era);color:var(--era)}
+.tab-btn.on{background:var(--era);border-color:var(--era);color:#fff}
+.tab-panel{display:none}
+.tab-panel.on{display:block}
+
+.rank-box{background:var(--panel);border:1px solid var(--line);padding:28px 26px;border-radius:12px;max-width:640px;margin:0 auto}
+.rank-list{list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.rank-card{display:flex;align-items:center;gap:14px;padding:15px 18px;background:var(--bg);
+  border:1px solid var(--line);border-radius:10px;cursor:grab;touch-action:none;user-select:none;
+  transition:box-shadow .2s,border-color .2s,background .2s}
+.rank-card:hover{border-color:var(--dim2)}
+.rank-card.dragging{cursor:grabbing;box-shadow:0 16px 32px rgba(0,0,0,.18);z-index:5;position:relative;border-color:var(--era)}
+.rank-card .rk-n{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;
+  color:var(--dim2);width:20px;flex:0 0 auto}
+.rank-card .rk-handle{color:var(--dim2);font-size:14px;flex:0 0 auto;letter-spacing:-1px}
+.rank-card .rk-t{font-weight:600;font-size:15px;flex:1;line-height:1.3}
+.rank-card .rk-y{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--dim);
+  opacity:0;transition:opacity .2s;flex:0 0 auto}
+.rank-card.checked .rk-y{opacity:1}
+.rank-card.correct{border-color:var(--neo);background:rgba(44,122,85,.07)}
+.rank-card.wrong{border-color:var(--antiga);background:rgba(178,58,34,.07)}
+.rank-actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;align-items:center}
+.rank-score{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--dim);min-height:18px}
+.rank-score b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="nav-root"></div>
+
+<header class="dark-hero" style="--c:var(--contemp)">
+  <div class="wrap">
+    <span class="eyebrow rv-big">Intervalo · 06</span>
+    <h1 class="rv-big d1">Teste sua noção<em>de tempo, dois jeitos</em></h1>
+    <p class="rv-big d2">A intuição humana para distância temporal é péssima. Escolha qual veio primeiro em dez perguntas, ou arraste eventos reais até acertar a ordem cronológica.</p>
+  </div>
+  <div class="scrollcue"><span>role</span>
+    <svg width="14" height="20" viewBox="0 0 14 20" fill="none" aria-hidden="true">
+      <path d="M7 1v16M1 11l6 6 6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</header>
+
+<section class="pad-sm">
+  <div class="wrap">
+    <div class="tabs rv">
+      <button class="tab-btn on" id="tab-quiz" type="button">Qual veio primeiro?</button>
+      <button class="tab-btn" id="tab-rank" type="button">Ordene a história</button>
+    </div>
+
+    <div class="tab-panel on" id="panel-quiz">
+      <div class="progress-dots rv" id="dots"></div>
+      <div class="quiz rv" id="quizbox"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-rank">
+      <div class="rank-box rv">
+        <div class="q-count">Arraste para reordenar cronologicamente</div>
+        <div class="q-txt" style="font-size:19px;margin:10px 0 0">Do mais antigo (topo) ao mais recente (fim)</div>
+        <ol class="rank-list" id="rank-list"></ol>
+        <div class="rank-actions">
+          <button class="q-next show" id="rank-check">Conferir</button>
+          <button class="q-share" id="rank-again">🔀 nova rodada</button>
+          <button class="q-share" id="rank-share">📋 copiar resultado</button>
+          <span class="rank-score" id="rank-score"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer-root"></div>
+
+<script src="assets/js/dados.js"></script>
+<script src="assets/js/trilha.js"></script>
+<script src="assets/js/common.js"></script>
+<script>
+montarNav('quiz.html');
+(function(){
+  const box=$('#quizbox'), dots=$('#dots');
+  let i=0, acertos=0, respondidas=[];
+  function drawDots(){
+    dots.innerHTML = QUIZ.map((_,k)=>`<i class="${k<i?'done':''}"></i>`).join('');
+  }
+  function draw(){
+    drawDots();
+    if(i>=QUIZ.length){
+      const msg=acertos>=9?"Sua intuição temporal é fora da curva. Sério.":acertos>=7
+        ?"Muito acima da média — e as que errou são justamente as que enganam todo mundo."
+        :acertos>=4?"Na média. A intuição humana para escalas de tempo é ruim por padrão."
+        :"Perfeitamente normal errar tanto. É por isso que a linha do tempo lá em cima existe.";
+      box.innerHTML=`<div class="q-count">Fim</div>
+        <div class="q-txt">${acertos} de ${QUIZ.length}</div>
+        <p style="color:var(--dim);max-width:none">${msg}</p>
+        <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap">
+          <button class="q-next show" id="again">Jogar de novo</button>
+          <button class="q-share" id="share">📋 copiar resultado</button>
+          <a href="linha.html" style="align-self:center;font-family:'JetBrains Mono',monospace;
+            font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)">ver a linha do tempo →</a>
+        </div>`;
+      montarMagnetico();
+      $('#again').onclick=()=>{i=0;acertos=0;draw()};
+      $('#share').onclick=e=>{
+        const texto = `Fiz ${acertos}/${QUIZ.length} no quiz "Qual veio primeiro?" — teste sua intuição sobre tempo: ${location.origin}${location.pathname}`;
+        navigator.clipboard?.writeText(texto).then(()=>{
+          e.target.textContent='✓ copiado'; e.target.classList.add('copiado');
+          setTimeout(()=>{e.target.textContent='📋 copiar resultado'; e.target.classList.remove('copiado')},1800);
+        });
+      };
+      return;
+    }
+    const q=QUIZ[i];
+    box.innerHTML=`<div class="q-count">Pergunta ${i+1} de ${QUIZ.length}
+        <span class="q-score">${acertos} acerto${acertos===1?'':'s'}</span></div>
+      <div class="q-txt">${q.q}</div>
+      <div class="q-opts">${q.o.map((o,k)=>`<button class="q-opt" data-k="${k}">${o}</button>`).join('')}</div>
+      <div class="q-exp" id="exp">${q.e}</div>
+      <button class="q-next" id="next">${i===QUIZ.length-1?'Ver resultado':'Próxima'}</button>`;
+    montarMagnetico();
+    box.querySelectorAll('.q-opt').forEach(b=>b.onclick=()=>{
+      const k=+b.dataset.k;
+      box.querySelectorAll('.q-opt').forEach((x,j)=>{x.disabled=true;
+        if(j===q.r)x.classList.add('right'); else if(j===k)x.classList.add('wrong')});
+      if(k===q.r)acertos++;
+      $('#exp').classList.add('show'); $('#next').classList.add('show');
+      $('#next').onclick=()=>{i++;draw()};
+    });
+  }
+  draw();
+})();
+
+/* ================= ABAS ================= */
+(function(){
+  const tabs = {quiz:$('#tab-quiz'), rank:$('#tab-rank')};
+  const paineis = {quiz:$('#panel-quiz'), rank:$('#panel-rank')};
+  let rankIniciado = false;
+  function ir(nome){
+    Object.keys(tabs).forEach(k=>{
+      tabs[k].classList.toggle('on', k===nome);
+      paineis[k].classList.toggle('on', k===nome);
+    });
+    if(nome==='rank' && !rankIniciado){ rankIniciado = true; window.novaRodadaRank(); }
+  }
+  tabs.quiz.onclick=()=>ir('quiz');
+  tabs.rank.onclick=()=>ir('rank');
+})();
+
+/* ================= ORDENE A HISTÓRIA (arrastar para reordenar) ================= */
+(function(){
+  const N = 5;
+  const list=$('#rank-list'), scoreEl=$('#rank-score'),
+    btnCheck=$('#rank-check'), btnAgain=$('#rank-again'), btnShare=$('#rank-share');
+  let atual = [], corretos = [], conferido = false;
+
+  function sortear(){
+    const idx = new Set();
+    while(idx.size < N) idx.add(Math.floor(Math.random()*EVENTOS.length));
+    corretos = [...idx].map(i=>EVENTOS[i]).sort((a,b)=>a.a-b.a);
+    atual = [...corretos].sort(()=>Math.random()-0.5);
+    conferido = false;
+    render();
+  }
+
+  function render(){
+    list.innerHTML = atual.map(ev=>`
+      <li class="rank-card" data-t="${encodeURIComponent(ev.t)}">
+        <span class="rk-handle">⠿</span>
+        <span class="rk-n"></span>
+        <span class="rk-t">${ev.t}</span>
+        <span class="rk-y">${ev.r}</span>
+      </li>`).join('');
+    numerar();
+    attachDrag();
+    scoreEl.innerHTML='';
+    btnCheck.disabled=false; btnCheck.style.opacity=1;
+  }
+
+  function numerar(){
+    $$('.rank-card', list).forEach((c,i)=>{ c.querySelector('.rk-n').textContent=(i+1)+'.'; });
+  }
+
+  function domParaAtual(){
+    const titulos = $$('.rank-card', list).map(c=>decodeURIComponent(c.dataset.t));
+    atual = titulos.map(t=>EVENTOS.find(ev=>ev.t===t));
+  }
+
+  function attachDrag(){
+    let dragCard=null, dragIdx=0, startY=0, ordem=[], cardH=0, targetIdx=0;
+
+    $$('.rank-card', list).forEach((card,i)=>{
+      card.addEventListener('pointerdown', e=>{
+        if(conferido) return;
+        dragCard=card; dragIdx=i; targetIdx=i; startY=e.clientY;
+        ordem = $$('.rank-card', list);
+        cardH = card.getBoundingClientRect().height + 10;
+        card.setPointerCapture(e.pointerId);
+        card.classList.add('dragging');
+      });
+      card.addEventListener('pointermove', e=>{
+        if(dragCard!==card) return;
+        const dy = e.clientY - startY;
+        card.style.transform = `translateY(${dy}px)`;
+        targetIdx = Math.max(0, Math.min(ordem.length-1, dragIdx + Math.round(dy/cardH)));
+        ordem.forEach((c,j)=>{
+          if(c===card) return;
+          let shift=0;
+          if(dragIdx<targetIdx && j>dragIdx && j<=targetIdx) shift=-1;
+          if(dragIdx>targetIdx && j>=targetIdx && j<dragIdx) shift=1;
+          c.style.transform = shift ? `translateY(${shift*cardH}px)` : '';
+        });
+      });
+      const soltar=e=>{
+        if(dragCard!==card) return;
+        card.classList.remove('dragging');
+        card.style.transform='';
+        ordem.forEach(c=>{ if(c!==card) c.style.transform=''; });
+        if(targetIdx!==dragIdx){
+          const [mov]=ordem.splice(dragIdx,1);
+          ordem.splice(targetIdx,0,mov);
+          ordem.forEach(c=>list.appendChild(c));
+          numerar();
+        }
+        domParaAtual();
+        dragCard=null;
+      };
+      card.addEventListener('pointerup', soltar);
+      card.addEventListener('pointercancel', soltar);
+    });
+  }
+
+  btnCheck.onclick=()=>{
+    domParaAtual();
+    conferido = true;
+    let certos=0;
+    $$('.rank-card', list).forEach((c,i)=>{
+      c.classList.add('checked');
+      if(atual[i].t===corretos[i].t){ c.classList.add('correct'); certos++; }
+      else c.classList.add('wrong');
+    });
+    scoreEl.innerHTML = `<b>${certos} de ${N}</b> na posição certa`;
+    btnCheck.disabled=true; btnCheck.style.opacity=.5;
+  };
+  btnAgain.onclick=sortear;
+  btnShare.onclick=e=>{
+    let texto;
+    if(conferido){
+      domParaAtual();
+      const certos = atual.filter((ev,i)=>ev.t===corretos[i].t).length;
+      texto = `Acertei ${certos}/${N} posições em "Ordene a história" — teste sua noção de tempo: ${location.origin}${location.pathname}`;
+    } else {
+      texto = `Teste sua noção de tempo em "Ordene a história": ${location.origin}${location.pathname}`;
+    }
+    navigator.clipboard?.writeText(texto).then(()=>{
+      e.target.textContent='✓ copiado'; e.target.classList.add('copiado');
+      setTimeout(()=>{e.target.textContent='📋 copiar resultado'; e.target.classList.remove('copiado')},1800);
+    });
+  };
+
+  window.novaRodadaRank = sortear;
+})();
+</script>
+</body>
+</html>

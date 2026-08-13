@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3,3 Milhões — a história humana em várias páginas</title>
+<meta name="description" content="Um site interativo sobre toda a história humana: linha do tempo com zoom, mapa animado de migrações, relógio de 24 horas, gráficos e um simulador do futuro.">
+<script>(function(){try{var t=localStorage.getItem('tema');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark';}catch(e){}})();</script>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="3,3 Milhões">
+<meta name="theme-color" content="#171512">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="3,3 Milhões">
+<meta property="og:title" content="3,3 Milhões — a história humana em várias páginas">
+<meta property="og:description" content="Linha do tempo com zoom, mapa animado de migrações, relógio de 24 horas, gráficos e um simulador do futuro. 3,3 milhões de anos, sem servidor, sem tracking.">
+<meta property="og:image" content="assets/img/capa.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+.dark-hero h1{font-size:clamp(44px,8vw,108px)}
+.dark-hero h1 em{font-style:italic;font-weight:300;color:var(--c,var(--era));display:block;
+  font-size:clamp(19px,3.1vw,32px);letter-spacing:0;margin-top:16px}
+.stats-row-dark{display:flex;gap:0;margin-top:40px;border-top:1px solid rgba(255,255,255,.16);
+  border-bottom:1px solid rgba(255,255,255,.16);max-width:620px}
+.stats-row-dark .stat-i{flex:1;padding:18px 20px 18px 0;border-right:1px solid rgba(255,255,255,.16)}
+.stats-row-dark .stat-i:last-child{border-right:0}
+.stats-row-dark .n{font-family:'JetBrains Mono',monospace;font-size:clamp(19px,2.4vw,26px);font-weight:700;
+  color:#fff;letter-spacing:-.02em}
+.stats-row-dark .l{font-size:11.5px;color:rgba(255,255,255,.48);margin-top:5px;line-height:1.4}
+@media (max-width:560px){.stats-row-dark{flex-wrap:wrap}
+  .stats-row-dark .stat-i{flex:0 0 50%;border-bottom:1px solid rgba(255,255,255,.16)}}
+
+.dark-hero.closing{padding:clamp(90px,13vw,150px) 0;text-align:center}
+.closing-line{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(27px,4.6vw,48px);
+  line-height:1.18;letter-spacing:-.02em;color:#fff;max-width:800px;margin:0 auto}
+.closing-note{font-family:'JetBrains Mono',monospace;font-size:12.5px;letter-spacing:.02em;
+  color:rgba(255,255,255,.48);max-width:560px;margin:28px auto 0;line-height:1.75}
+.closing-note .mono{color:rgba(255,255,255,.7)}
+
+.gal{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;border-radius:12px;overflow:hidden;
+  border:1px solid var(--line)}
+.gal a{position:relative;display:block;aspect-ratio:2/3;overflow:hidden;text-decoration:none}
+.gal img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.3,1);
+  filter:saturate(1.02) brightness(var(--imgdim))}
+.gal a:hover img{transform:scale(1.08)}
+.gal .ov{position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.72) 100%);
+  display:flex;align-items:flex-end;padding:12px}
+.gal .tt{color:#fff;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.08em}
+.gal .tt b{display:block;font-family:'Fraunces',serif;font-size:15px;font-weight:600;
+  letter-spacing:-.01em;margin-top:2px}
+
+.pin-frame .pf-cta{display:inline-flex;align-items:center;gap:8px;margin-top:22px;
+  font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.4);padding-bottom:4px;
+  transition:.25s}
+.pin-frame .pf-cta:hover{border-color:var(--c);color:var(--c)}
+@media (max-width:900px){.gal{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.gal{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div id="nav-root"></div>
+
+<header class="dark-hero" id="hero" style="--c:var(--paleo)">
+  <div class="wrap">
+    <span class="eyebrow rv-big">Da primeira lasca de pedra até agora</span>
+    <h1 class="rv-big d1">3,3 milhões de anos<em>em oito páginas para explorar</em></h1>
+    <p class="rv-big d2">Um site sobre a história inteira da nossa espécie — não como texto corrido, mas como algo para explorar. Mapa de migrações que se move, relógio que comprime tudo em 24 horas, linha do tempo com zoom logarítmico e um simulador do que pode vir depois de 2026.</p>
+    <div class="stats-row-dark rv-big d3">
+      <div class="stat-i"><div class="n">180+</div><div class="l">eventos com data, lugar e fonte</div></div>
+      <div class="stat-i"><div class="n">15</div><div class="l">rotas de migração no mapa</div></div>
+      <div class="stat-i"><div class="n">99,7%</div><div class="l">da história é só Paleolítico</div></div>
+    </div>
+  </div>
+  <div class="scrollcue"><span>role</span>
+    <svg width="14" height="20" viewBox="0 0 14 20" fill="none" aria-hidden="true">
+      <path d="M7 1v16M1 11l6 6 6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</header>
+
+<section class="pin-wrap" id="pinwrap">
+  <div class="pin-stage">
+    <div class="pin-count" id="pincount"></div>
+    <div id="pinframes"></div>
+    <div class="pin-dots" id="pindots"></div>
+  </div>
+</section>
+
+<section class="pad">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow">Comece por aqui</span>
+      <h2>Oito formas de entrar na mesma história</h2>
+      <p>Cada seção é independente — pode explorar em qualquer ordem, ou seguir a sequência abaixo.</p>
+    </div>
+    <div class="portais rv" id="portais"></div>
+  </div>
+</section>
+
+<section class="dark-hero closing" style="--c:var(--contemp)">
+  <div class="wrap narrow">
+    <p class="closing-line rv-big">Não é um texto para rolar até o fim.<br>É um lugar para voltar.</p>
+    <p class="closing-note rv-big d2">Este site roda inteiramente no seu navegador — sem servidor, sem tracking, sem cookies. Abra os arquivos direto (<span class="mono">file://</span>) ou sirva localmente com <span class="mono">python3 -m http.server</span> e acesse <span class="mono">localhost:8000</span>.</p>
+  </div>
+</section>
+
+<div id="footer-root"></div>
+
+<script src="assets/js/dados.js"></script>
+<script src="assets/js/trilha.js"></script>
+<script src="assets/js/common.js"></script>
+<script>
+montarNav('index.html');
+
+const CORES = {paleo:'var(--paleo)',neo:'var(--neo)',antiga:'var(--antiga)',
+  media:'var(--media)',moderna:'var(--moderna)',contemp:'var(--contemp)'};
+
+const PORTAIS = [
+  ["linha.html","01","Linha do tempo","Zoom logarítmico contínuo por 3,3 milhões de anos, com 180+ eventos e busca.","paleo"],
+  ["mapa.html","02","Mapa animado","Onde cada evento aconteceu e como as migrações se espalharam pelo planeta.","neo"],
+  ["relogio.html","03","Relógio de 24h","Toda a história humana comprimida em um único dia. Arraste o ponteiro.","antiga"],
+  ["dados.html","04","Dados & gráficos","A curva exponencial, população, expectativa de vida e consumo de energia.","media"],
+  ["futuro.html","05","O futuro","Simulador de cenários até 2100 e projeções organizadas por confiança.","moderna"],
+  ["quiz.html","06","Quiz","Dez perguntas pra testar sua intuição sobre tempo, ou arraste eventos até acertar a ordem certa.","contemp"],
+  ["conexoes.html","07","Conexões","O grafo causal: 37 ligações entre os eventos que mudaram tudo. Arraste, clique, siga o fio.","moderna"],
+  ["modelos3d.html","08","Modelos 3D","Seis cenas em 3D de verdade mostrando como se vivia em cada era. Arraste pra girar, role pra aproximar.","contemp"]
+];
+$('#portais').innerHTML = PORTAIS.map(([h,n,t,d,c])=>`
+  <a class="portal" href="${h}" style="--c:${CORES[c]}">
+    <div class="pn">${n}</div><h3>${t}</h3><p>${d}</p><div class="arrow">→</div>
+  </a>`).join('');
+
+/* ================= SEQUÊNCIA CINEMATOGRÁFICA (scroll pinado) ================= */
+(function(){
+  const N = ERAS.length;
+  const wrap=$('#pinwrap'), framesEl=$('#pinframes'), dotsEl=$('#pindots'), countEl=$('#pincount');
+  wrap.style.height = (N*90)+'vh';
+
+  framesEl.innerHTML = ERAS.map((e,i)=>`
+    <div class="pin-frame" data-i="${i}" style="--c:${e.cor}">
+      <img src="assets/img/${e.img}-min.jpg" alt="Ilustração representando o período ${e.nome}" loading="${i===0?'eager':'lazy'}">
+      <div class="pf-grad"></div>
+      <div class="pf-txt">
+        <div class="pf-per">${e.periodo}</div>
+        <div class="pf-nm">${e.nome}</div>
+        <p class="pf-sb">${e.sub}</p>
+        <a class="pf-cta" href="linha.html?era=${e.id}">explorar esta era →</a>
+      </div>
+    </div>`).join('');
+  dotsEl.innerHTML = ERAS.map((e,i)=>`<i data-i="${i}" style="--c:${e.cor}"></i>`).join('');
+
+  const frames=$$('.pin-frame', framesEl), dots=$$('i', dotsEl);
+  montarPinScroll(wrap, frames, dots, idx=>{
+    countEl.textContent = String(idx+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');
+    if(window.TrilhaSonora) TrilhaSonora.definirEra(ERAS[idx].id);
+  });
+  montarDiorama($('.pin-stage', wrap), frames);
+})();
+</script>
+</body>
+</html>
